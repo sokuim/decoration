@@ -22,10 +22,15 @@ $_['entry_meta_title']  = 'Meta 标题';
 $_['entry_meta_description'] = 'Meta 描述';
 $_['entry_meta_keyword'] = 'Meta 关键词';
 $_['entry_category']    = '文章分类';
+$_['entry_image']       = '文章图片';
+$_['entry_product']     = '关联商品';
 $_['entry_status']      = '状态';
 $_['entry_store']       = '商店';
 $_['entry_keyword']     = 'SEO URL';
 $_['entry_sort_order']  = '排序';
+
+// Help
+$_['help_product']      = '输入商品名称搜索并添加，可配置多个关联商品。';
 
 // Error
 $_['error_permission']  = '错误：您没有权限修改文章！';

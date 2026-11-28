@@ -187,25 +187,25 @@ class ControllerInformationArticle extends Controller {
 		$results = $this->model_catalog_article->getArticleCategories();
 
 		foreach ($results as $result) {
-			$description = trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode($result['description'], ENT_QUOTES, 'UTF-8'))));
+			$data['categories'][] = $this->getCategoryCard($result);
+		}
 
-			if (utf8_strlen($description) > 80) {
-				$description = utf8_substr($description, 0, 80) . '…';
+		// 专题页：按主题分组展示分类（分类列表使用 list_image）
+		$data['topics'] = array();
+
+		foreach ($this->model_catalog_article->getTopics() as $topic) {
+			$topic_categories = array();
+
+			foreach ($this->model_catalog_article->getCategoriesByTopic($topic['article_topic_id']) as $result) {
+				$topic_categories[] = $this->getCategoryCard($result);
 			}
 
-			$thumb = '';
-
-			if (!empty($result['image']) && is_file(DIR_IMAGE . $result['image'])) {
-				$thumb = $this->model_tool_image->resize($result['image'], 600, 340);
+			if ($topic_categories) {
+				$data['topics'][] = array(
+					'name'       => html_entity_decode($topic['name'], ENT_QUOTES, 'UTF-8'),
+					'categories' => $topic_categories
+				);
 			}
-
-			$data['categories'][] = array(
-				'article_category_id' => $result['article_category_id'],
-				'name'                => $result['name'],
-				'description'         => $description,
-				'thumb'               => $thumb,
-				'href'                => $this->url->link('information/article', 'article_category_id=' . $result['article_category_id'])
-			);
 		}
 
 		// 文章列表
@@ -392,6 +392,32 @@ class ControllerInformationArticle extends Controller {
 			$data['heading_title'] = $article_info['title'];
 			$data['description'] = html_entity_decode($article_info['description'], ENT_QUOTES, 'UTF-8');
 			$data['date_added'] = date('Y.m.d', strtotime($article_info['date_added']));
+
+			// 文章图片
+			$data['article_image'] = '';
+
+			if (!empty($article_info['image']) && is_file(DIR_IMAGE . $article_info['image'])) {
+				$this->load->model('tool/image');
+
+				$data['article_image'] = $this->model_tool_image->resize($article_info['image'], 1200, 600);
+			}
+
+			// 关联商品
+			$data['products'] = array();
+
+			$this->load->model('catalog/product');
+
+			$width = $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_width');
+			$height = $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_height');
+
+			foreach ($this->model_catalog_article->getArticleProducts($article_id) as $product_id) {
+				$product_info = $this->model_catalog_product->getProduct($product_id);
+
+				if ($product_info) {
+					$data['products'][] = $this->model_catalog_product->handleSingleProduct($product_info, $width, $height);
+				}
+			}
+
 			$data['continue'] = $this->url->link('information/article');
 
 			$data['column_left'] = $this->load->controller('common/column_left');
@@ -434,5 +460,29 @@ class ControllerInformationArticle extends Controller {
 
 			$this->response->setOutput($this->load->view('error/not_found', $data));
 		}
+	}
+
+	private function getCategoryCard($result) {
+		$description = trim(preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode($result['description'], ENT_QUOTES, 'UTF-8'))));
+
+		if (utf8_strlen($description) > 80) {
+			$description = utf8_substr($description, 0, 80) . '…';
+		}
+
+		// 主题下的分类列表使用 list_image，未设置时回退到详情图
+		$list_image = !empty($result['list_image']) ? $result['list_image'] : $result['image'];
+		$thumb = '';
+
+		if (!empty($list_image) && is_file(DIR_IMAGE . $list_image)) {
+			$thumb = $this->model_tool_image->resize($list_image, 600, 340);
+		}
+
+		return array(
+			'article_category_id' => $result['article_category_id'],
+			'name'                => $result['name'],
+			'description'         => $description,
+			'thumb'               => $thumb,
+			'href'                => $this->url->link('information/article', 'article_category_id=' . $result['article_category_id'])
+		);
 	}
 }

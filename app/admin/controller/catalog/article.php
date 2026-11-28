@@ -20,7 +20,9 @@ class ControllerCatalogArticle extends Controller {
 		$this->load->model('catalog/article');
 
 		if (($this->request->server['REQUEST_METHOD'] == 'POST') && $this->validateForm()) {
-			$this->model_catalog_article->addArticle($this->request->post);
+			$article_id = $this->model_catalog_article->addArticle($this->request->post);
+
+			$this->model_catalog_article->saveArticleProducts($article_id, isset($this->request->post['article_product']) ? (array)$this->request->post['article_product'] : array());
 
 			$this->session->data['success'] = $this->language->get('text_success');
 
@@ -39,6 +41,8 @@ class ControllerCatalogArticle extends Controller {
 
 		if (($this->request->server['REQUEST_METHOD'] == 'POST') && $this->validateForm()) {
 			$this->model_catalog_article->editArticle($this->request->get['article_id'], $this->request->post);
+
+			$this->model_catalog_article->saveArticleProducts($this->request->get['article_id'], isset($this->request->post['article_product']) ? (array)$this->request->post['article_product'] : array());
 
 			$this->session->data['success'] = $this->language->get('text_success');
 
@@ -155,7 +159,7 @@ class ControllerCatalogArticle extends Controller {
 			$article_info = $this->model_catalog_article->getArticle($this->request->get['article_id']);
 		}
 
-		foreach (array('title', 'description', 'meta_title', 'meta_description', 'meta_keyword') as $field) {
+		foreach (array('title', 'description', 'meta_title', 'meta_description', 'meta_keyword', 'image') as $field) {
 			if (isset($this->request->post[$field])) {
 				$data[$field] = $this->request->post[$field];
 			} elseif (!empty($article_info)) {
@@ -176,6 +180,45 @@ class ControllerCatalogArticle extends Controller {
 		$this->load->model('catalog/article_category');
 
 		$data['article_categories'] = $this->model_catalog_article_category->getCategories();
+
+		// 文章图片
+		$this->load->model('tool/image');
+
+		if (isset($this->request->post['image']) && is_file(DIR_IMAGE . $this->request->post['image'])) {
+			$data['thumb'] = $this->model_tool_image->resize($this->request->post['image'], 100, 100);
+		} elseif (!empty($article_info) && is_file(DIR_IMAGE . $article_info['image'])) {
+			$data['thumb'] = $this->model_tool_image->resize($article_info['image'], 100, 100);
+		} else {
+			$data['thumb'] = $this->model_tool_image->resize('no_image.png', 100, 100);
+		}
+
+		$data['placeholder'] = $this->model_tool_image->resize('no_image.png', 100, 100);
+
+		// 关联商品
+		$data['products'] = array();
+
+		if (isset($this->request->post['article_product'])) {
+			$article_products = array_map('intval', (array)$this->request->post['article_product']);
+		} elseif (isset($this->request->get['article_id'])) {
+			$article_products = $this->model_catalog_article->getArticleProducts($this->request->get['article_id']);
+		} else {
+			$article_products = array();
+		}
+
+		if ($article_products) {
+			$this->load->model('catalog/product');
+
+			foreach ($article_products as $product_id) {
+				$product_info = $this->model_catalog_product->getProduct($product_id);
+
+				if ($product_info) {
+					$data['products'][] = array(
+						'product_id' => $product_info['product_id'],
+						'name'       => $product_info['name']
+					);
+				}
+			}
+		}
 
 		if (isset($this->request->post['status'])) {
 			$data['status'] = $this->request->post['status'];
@@ -224,6 +267,32 @@ class ControllerCatalogArticle extends Controller {
 		$data['footer'] = $this->load->controller('common/footer');
 
 		$this->response->setOutput($this->load->view('catalog/article_form', $data));
+	}
+
+	public function autocomplete() {
+		$json = array();
+
+		if (isset($this->request->get['filter_title'])) {
+			$this->load->model('catalog/article');
+
+			$filter_data = array(
+				'filter_title' => $this->request->get['filter_title'],
+				'start'        => 0,
+				'limit'        => 10
+			);
+
+			$results = $this->model_catalog_article->getArticles($filter_data);
+
+			foreach ($results as $result) {
+				$json[] = array(
+					'article_id' => $result['article_id'],
+					'title'      => html_entity_decode($result['title'], ENT_QUOTES, 'UTF-8')
+				);
+			}
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
 	}
 
 	protected function validateForm() {

@@ -149,7 +149,7 @@ class ControllerCatalogArticleCategory extends Controller {
 			$category_info = $this->model_catalog_article_category->getCategory($this->request->get['article_category_id']);
 		}
 
-		foreach (array('name', 'description', 'meta_title', 'meta_description', 'meta_keyword') as $field) {
+		foreach (array('name', 'description', 'meta_title', 'meta_description', 'meta_keyword', 'image', 'list_image') as $field) {
 			if (isset($this->request->post[$field])) {
 				$data[$field] = $this->request->post[$field];
 			} elseif (!empty($category_info)) {
@@ -165,6 +165,40 @@ class ControllerCatalogArticleCategory extends Controller {
 			$data['status'] = $category_info['status'];
 		} else {
 			$data['status'] = 1;
+		}
+
+		// 图片：详情图 image、主题下的分类列表图 list_image
+		$this->load->model('tool/image');
+
+		if (isset($this->request->post['image']) && is_file(DIR_IMAGE . $this->request->post['image'])) {
+			$data['thumb'] = $this->model_tool_image->resize($this->request->post['image'], 100, 100);
+		} elseif (!empty($category_info) && is_file(DIR_IMAGE . $category_info['image'])) {
+			$data['thumb'] = $this->model_tool_image->resize($category_info['image'], 100, 100);
+		} else {
+			$data['thumb'] = $this->model_tool_image->resize('no_image.png', 100, 100);
+		}
+
+		if (isset($this->request->post['list_image']) && is_file(DIR_IMAGE . $this->request->post['list_image'])) {
+			$data['list_thumb'] = $this->model_tool_image->resize($this->request->post['list_image'], 100, 100);
+		} elseif (!empty($category_info) && is_file(DIR_IMAGE . $category_info['list_image'])) {
+			$data['list_thumb'] = $this->model_tool_image->resize($category_info['list_image'], 100, 100);
+		} else {
+			$data['list_thumb'] = $this->model_tool_image->resize('no_image.png', 100, 100);
+		}
+
+		$data['placeholder'] = $this->model_tool_image->resize('no_image.png', 100, 100);
+
+		// 所属主题（分类可属于多个主题）
+		$this->load->model('catalog/article_topic');
+
+		$data['topics'] = $this->model_catalog_article_topic->getTopics();
+
+		if (isset($this->request->post['article_topic'])) {
+			$data['category_topics'] = array_map('intval', (array)$this->request->post['article_topic']);
+		} elseif (isset($this->request->get['article_category_id'])) {
+			$data['category_topics'] = $this->model_catalog_article_category->getCategoryTopics($this->request->get['article_category_id']);
+		} else {
+			$data['category_topics'] = array();
 		}
 
 		if (isset($this->request->post['sort_order'])) {

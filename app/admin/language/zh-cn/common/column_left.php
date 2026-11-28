@@ -11,6 +11,7 @@
 $_['text_affiliate']                = '推广会员';
 $_['text_article']                  = '文章管理';
 $_['text_article_category']         = '文章分类';
+$_['text_article_topic']            = '文章主题';
 $_['text_article_nav']              = '文章';
 $_['text_calling_code']             = '国际电话区号';
 $_['text_api']                      = 'API';

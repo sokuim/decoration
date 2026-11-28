@@ -60,6 +60,57 @@ class ModelCatalogArticle extends Model {
 		return $query->rows;
 	}
 
+	public function getTopics() {
+		$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "article_topic WHERE status = '1' ORDER BY sort_order ASC, name ASC");
+
+		return $query->rows;
+	}
+
+	public function getCategoriesByTopic($article_topic_id) {
+		$query = $this->db->query("SELECT ac.* FROM " . DB_PREFIX . "article_category ac LEFT JOIN " . DB_PREFIX . "article_category_to_topic act ON (ac.article_category_id = act.article_category_id) WHERE act.article_topic_id = '" . (int)$article_topic_id . "' AND ac.status = '1' ORDER BY ac.sort_order ASC, ac.name ASC");
+
+		return $query->rows;
+	}
+
+	public function getArticleProducts($article_id) {
+		$products = array();
+
+		$query = $this->db->query("SELECT product_id FROM " . DB_PREFIX . "article_to_product WHERE article_id = '" . (int)$article_id . "'");
+
+		foreach ($query->rows as $row) {
+			$products[] = (int)$row['product_id'];
+		}
+
+		return $products;
+	}
+
+	public function getArticlesByIds($article_ids) {
+		$article_ids = array_map('intval', (array)$article_ids);
+
+		if (!$article_ids) {
+			return array();
+		}
+
+		$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "article WHERE article_id IN (" . implode(',', $article_ids) . ") AND status = '1'");
+
+		$articles = array();
+
+		foreach ($query->rows as $row) {
+			$articles[(int)$row['article_id']] = $row;
+		}
+
+		// 按传入顺序返回
+		$results = array();
+
+		foreach ($article_ids as $article_id) {
+			if (isset($articles[$article_id])) {
+				$results[] = $articles[$article_id];
+			}
+		}
+
+		return $results;
+	}
+
 	public function getTotalArticles($data = array()) {
 		$sql = "SELECT COUNT(*) AS total FROM " . DB_PREFIX . "article WHERE status = '1'";
 

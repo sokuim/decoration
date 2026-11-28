@@ -7,11 +7,32 @@
       <h1 class="article-title">{{ heading_title }}</h1>
       <div class="article-date">{{ date_added }}</div>
     </header>
+    {% if article_image %}
+    <div class="article-media"><img src="{{ article_image }}" alt="{{ heading_title }}" loading="lazy"/></div>
+    {% endif %}
     <div class="article-body">{{ description }}</div>
     <div class="article-actions">
       <a href="{{ continue }}" class="article-back-btn">{{ text_article }}</a>
     </div>
   </article>
+  {% if products %}
+  <section class="article-related">
+    <h2 class="article-related-title">{{ text_related_products }}</h2>
+    <div class="list-grid">
+      {% for product in products %}
+      <div class="product-thumb">
+        <div class="image">
+          <a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" loading="lazy" decoding="async"/></a>
+        </div>
+        <div class="caption">
+          <h4 class="product-name"><a href="{{ product.href }}" title="{{ product.name }}">{{ product.name }}</a></h4>
+          {{ include(helper.template('_partial/product/price_block')) }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
   {{ content_bottom }}
 </div>
 {{ footer }}

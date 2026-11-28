@@ -38,7 +38,30 @@
   <p>{{ text_no_results }}</p>
   {% endif %}
   {% else %}
-  {% if categories %}
+  {% if topics %}
+  <div class="article-topics">
+    {% for topic in topics %}
+    <section class="article-topic">
+      <h2 class="article-topic-name">{{ topic.name }}</h2>
+      <div class="article-cat-grid">
+        {% for category in topic.categories %}
+        <a class="article-cat-card" href="{{ category.href }}">
+          {% if category.thumb %}
+          <div class="article-cat-thumb"><img src="{{ category.thumb }}" alt="{{ category.name }}" loading="lazy"/></div>
+          {% endif %}
+          <div class="article-cat-body">
+            <h3 class="article-cat-name">{{ category.name }}</h3>
+            {% if category.description %}
+            <p class="article-cat-excerpt">{{ category.description }}</p>
+            {% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+  {% elseif categories %}
   <div class="article-cat-grid">
     {% for category in categories %}
     <a class="article-cat-card" href="{{ category.href }}">

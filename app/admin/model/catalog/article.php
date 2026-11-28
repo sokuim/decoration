@@ -33,7 +33,34 @@ class ModelCatalogArticle extends Model {
 
 	public function deleteArticle($article_id) {
 		$this->db->query("DELETE FROM " . DB_PREFIX . "article WHERE article_id = '" . (int)$article_id . "'");
+		$this->db->query("DELETE FROM " . DB_PREFIX . "article_to_product WHERE article_id = '" . (int)$article_id . "'");
 		$this->db->query("DELETE FROM " . DB_PREFIX . "seo_url WHERE query = 'article_id=" . (int)$article_id . "'");
+	}
+
+	public function getArticleProducts($article_id) {
+		$products = array();
+
+		$query = $this->db->query("SELECT product_id FROM " . DB_PREFIX . "article_to_product WHERE article_id = '" . (int)$article_id . "'");
+
+		foreach ($query->rows as $row) {
+			$products[] = (int)$row['product_id'];
+		}
+
+		return $products;
+	}
+
+	public function saveArticleProducts($article_id, $product_ids) {
+		$this->db->query("DELETE FROM " . DB_PREFIX . "article_to_product WHERE article_id = '" . (int)$article_id . "'");
+
+		if (!is_array($product_ids)) {
+			return;
+		}
+
+		foreach (array_unique(array_map('intval', $product_ids)) as $product_id) {
+			if ($product_id) {
+				$this->db->query("INSERT INTO " . DB_PREFIX . "article_to_product SET article_id = '" . (int)$article_id . "', product_id = '" . (int)$product_id . "'");
+			}
+		}
 	}
 
 	public function getArticle($article_id) {

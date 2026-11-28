@@ -140,6 +140,14 @@ class ControllerCommonColumnLeft extends Controller {
 				);
 			}
 
+			if ($this->user->hasPermission('access', 'catalog/article_topic')) {
+				$article[] = array(
+					'name'	   => $this->language->get('text_article_topic'),
+					'href'     => $this->url->link('catalog/article_topic', 'user_token=' . $this->session->data['user_token']),
+					'children' => array()
+				);
+			}
+
 			if ($article) {
 				$data['menus'][] = array(
 					'id'       => 'menu-article',

@@ -1,0 +1,23 @@
+<section class="article-module-section"{% if heading_title %} aria-labelledby="heading-article-module"{% endif %}>
+  <div class="container-inner">
+    {% if heading_title %}
+    <div class="section-header">
+      <h2 id="heading-article-module">{{ heading_title }}</h2>
+    </div>
+    {% endif %}
+    <div class="article-module-grid">
+      {% for article in articles %}
+      <a class="article-module-card" href="{{ article.href }}">
+        {% if article.image %}
+        <div class="article-module-thumb"><img src="{{ article.image }}" alt="{{ article.title }}" loading="lazy"/></div>
+        {% endif %}
+        <div class="article-module-body">
+          <div class="article-module-date">{{ article.date_added }}</div>
+          <h3 class="article-module-title">{{ article.title }}</h3>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="article-module-more"><a href="{{ more_href }}">{{ more_text }}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a></div>
+  </div>
+</section>

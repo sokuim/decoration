@@ -1,9 +1,11 @@
 <?php
 class ModelCatalogArticleCategory extends Model {
 	public function addCategory($data) {
-		$this->db->query("INSERT INTO " . DB_PREFIX . "article_category SET name = '" . $this->db->escape($data['name']) . "', description = '" . $this->db->escape($data['description']) . "', meta_title = '" . $this->db->escape($data['meta_title']) . "', meta_description = '" . $this->db->escape($data['meta_description']) . "', meta_keyword = '" . $this->db->escape($data['meta_keyword']) . "', image = '" . $this->db->escape(isset($data['image']) ? (string)$data['image'] : '') . "', status = '" . (int)$data['status'] . "', sort_order = '" . (int)$data['sort_order'] . "', date_added = NOW(), date_modified = NOW()");
+		$this->db->query("INSERT INTO " . DB_PREFIX . "article_category SET name = '" . $this->db->escape($data['name']) . "', description = '" . $this->db->escape($data['description']) . "', meta_title = '" . $this->db->escape($data['meta_title']) . "', meta_description = '" . $this->db->escape($data['meta_description']) . "', meta_keyword = '" . $this->db->escape($data['meta_keyword']) . "', image = '" . $this->db->escape(isset($data['image']) ? (string)$data['image'] : '') . "', list_image = '" . $this->db->escape(isset($data['list_image']) ? (string)$data['list_image'] : '') . "', status = '" . (int)$data['status'] . "', sort_order = '" . (int)$data['sort_order'] . "', date_added = NOW(), date_modified = NOW()");
 
 		$article_category_id = $this->db->getLastId();
+
+		$this->saveTopics($article_category_id, isset($data['article_topic']) ? $data['article_topic'] : array());
 
 		// SEO URL
 		if (isset($data['article_category_seo_url'])) {
@@ -18,7 +20,9 @@ class ModelCatalogArticleCategory extends Model {
 	}
 
 	public function editCategory($article_category_id, $data) {
-		$this->db->query("UPDATE " . DB_PREFIX . "article_category SET name = '" . $this->db->escape($data['name']) . "', description = '" . $this->db->escape($data['description']) . "', meta_title = '" . $this->db->escape($data['meta_title']) . "', meta_description = '" . $this->db->escape($data['meta_description']) . "', meta_keyword = '" . $this->db->escape($data['meta_keyword']) . "', image = '" . $this->db->escape(isset($data['image']) ? (string)$data['image'] : '') . "', status = '" . (int)$data['status'] . "', sort_order = '" . (int)$data['sort_order'] . "', date_modified = NOW() WHERE article_category_id = '" . (int)$article_category_id . "'");
+		$this->db->query("UPDATE " . DB_PREFIX . "article_category SET name = '" . $this->db->escape($data['name']) . "', description = '" . $this->db->escape($data['description']) . "', meta_title = '" . $this->db->escape($data['meta_title']) . "', meta_description = '" . $this->db->escape($data['meta_description']) . "', meta_keyword = '" . $this->db->escape($data['meta_keyword']) . "', image = '" . $this->db->escape(isset($data['image']) ? (string)$data['image'] : '') . "', list_image = '" . $this->db->escape(isset($data['list_image']) ? (string)$data['list_image'] : '') . "', status = '" . (int)$data['status'] . "', sort_order = '" . (int)$data['sort_order'] . "', date_modified = NOW() WHERE article_category_id = '" . (int)$article_category_id . "'");
+
+		$this->saveTopics($article_category_id, isset($data['article_topic']) ? $data['article_topic'] : array());
 
 		$this->db->query("DELETE FROM " . DB_PREFIX . "seo_url WHERE query = 'article_category_id=" . (int)$article_category_id . "'");
 
@@ -33,8 +37,35 @@ class ModelCatalogArticleCategory extends Model {
 
 	public function deleteCategory($article_category_id) {
 		$this->db->query("DELETE FROM " . DB_PREFIX . "article_category WHERE article_category_id = '" . (int)$article_category_id . "'");
+		$this->db->query("DELETE FROM " . DB_PREFIX . "article_category_to_topic WHERE article_category_id = '" . (int)$article_category_id . "'");
 		$this->db->query("UPDATE " . DB_PREFIX . "article SET article_category_id = '0' WHERE article_category_id = '" . (int)$article_category_id . "'");
 		$this->db->query("DELETE FROM " . DB_PREFIX . "seo_url WHERE query = 'article_category_id=" . (int)$article_category_id . "'");
+	}
+
+	public function getCategoryTopics($article_category_id) {
+		$topics = array();
+
+		$query = $this->db->query("SELECT article_topic_id FROM " . DB_PREFIX . "article_category_to_topic WHERE article_category_id = '" . (int)$article_category_id . "'");
+
+		foreach ($query->rows as $row) {
+			$topics[] = (int)$row['article_topic_id'];
+		}
+
+		return $topics;
+	}
+
+	protected function saveTopics($article_category_id, $article_topics) {
+		$this->db->query("DELETE FROM " . DB_PREFIX . "article_category_to_topic WHERE article_category_id = '" . (int)$article_category_id . "'");
+
+		if (!is_array($article_topics)) {
+			return;
+		}
+
+		foreach (array_unique(array_map('intval', $article_topics)) as $article_topic_id) {
+			if ($article_topic_id) {
+				$this->db->query("INSERT INTO " . DB_PREFIX . "article_category_to_topic SET article_category_id = '" . (int)$article_category_id . "', article_topic_id = '" . (int)$article_topic_id . "'");
+			}
+		}
 	}
 
 	public function getCategory($article_category_id) {
