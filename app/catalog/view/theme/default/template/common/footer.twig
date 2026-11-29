@@ -32,6 +32,27 @@
     </div>
   </div>
 </footer>
+{% if cookie_notice_show %}
+<div class="cookie-notice" id="cookie-notice">
+  <div class="cookie-notice-inner">
+    <p class="cookie-notice-text">当サイトでは、サイトの利便性向上のため、クッキー(Cookie)を使用しています。詳しくは「{% if privacy_policy_url %}<a href="{{ privacy_policy_url }}" target="_blank" rel="noopener">プライバシーポリシー</a>{% else %}プライバシーポリシー{% endif %}」をご覧ください。</p>
+    <button type="button" class="cookie-notice-ok" id="cookie-notice-ok">OK</button>
+  </div>
+</div>
+<script type="text/javascript">
+(function() {
+  var notice = document.getElementById('cookie-notice');
+  var ok = document.getElementById('cookie-notice-ok');
+
+  if (notice && ok) {
+    ok.addEventListener('click', function() {
+      notice.parentNode.removeChild(notice);
+      document.cookie = 'cookie_notice_accepted=1; path=/; max-age=' + (60 * 60 * 24 * 365) + '; SameSite=Lax';
+    });
+  }
+})();
+</script>
+{% endif %}
 {% endif %}
 {% for script in scripts %}
 <script src="{{ script }}" type="text/javascript"></script>

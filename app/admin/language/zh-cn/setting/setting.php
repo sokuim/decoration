@@ -80,6 +80,7 @@ $_['entry_open']                     = '营业时间';
 $_['entry_comment']                  = '附言';
 $_['entry_topbar_message']           = '顶部促销公告';
 $_['entry_copyright_text']           = '版权信息';
+$_['entry_privacy_policy_url']       = '隐私政策链接';
 $_['entry_shipping_info']            = '发货与送达';
 $_['entry_return_info']              = '返品・交換';
 $_['entry_analytics_status']         = '流量统计开关';

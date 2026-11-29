@@ -397,6 +397,15 @@ footer a:hover{color:#fff!important;text-decoration:none}
 .foot-col a:hover:before{transform:scaleX(1)}
 .foot-bottom{border-top:1px solid rgba(255,255,255,.1);padding:20px 0;font-size:14px;color:#fff;display:flex;justify-content:center;align-items:center;text-align:center}
 
+/* Cookie 提示条 */
+.cookie-notice{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(58,58,58,.7);padding:18px 24px 14px}
+.cookie-notice-inner{max-width:1200px;margin:0 auto;text-align:center}
+.cookie-notice-text{margin:0;font-size:12px;line-height:1.7;color:#fff}
+.cookie-notice-text a{font-size:12px;color:#fff;text-decoration:underline;text-underline-offset:2px}
+.cookie-notice-ok{display:inline-block;margin-top:14px;min-width:78px;padding:8px 24px;border:0;border-radius:4px;background:#fff;color:#313131;font-size:14px;font-weight:500;cursor:pointer}
+.cookie-notice-ok:hover{opacity:.85}
+@media (max-width:767px){.cookie-notice{padding:14px 16px}}
+
 
 
 /* 个人中心账户信息 */

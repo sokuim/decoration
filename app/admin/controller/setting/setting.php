@@ -346,6 +346,12 @@ class ControllerSettingSetting extends Controller {
 			$data['config_copyright_text'] = $this->config->get('config_copyright_text');
 		}
 
+		if (isset($this->request->post['config_privacy_policy_url'])) {
+			$data['config_privacy_policy_url'] = $this->request->post['config_privacy_policy_url'];
+		} else {
+			$data['config_privacy_policy_url'] = $this->config->get('config_privacy_policy_url');
+		}
+
 		if (isset($this->request->post['config_shipping_info'])) {
 			$data['config_shipping_info'] = $this->request->post['config_shipping_info'];
 		} else {

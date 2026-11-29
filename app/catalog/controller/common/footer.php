@@ -34,6 +34,10 @@ class ControllerCommonFooter extends Controller {
 			$data['copyright_text'] = '© ' . date('Y') . ' ' . $this->config->get('config_name');
 		}
 
+		// Cookie 提示
+		$data['privacy_policy_url'] = $this->config->get('config_privacy_policy_url');
+		$data['cookie_notice_show'] = !isset($this->request->cookie['cookie_notice_accepted']);
+
 		// Whos Online
 		if ($this->config->get('config_customer_online')) {
 			$this->load->model('tool/online');
