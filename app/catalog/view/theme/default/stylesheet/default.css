@@ -241,12 +241,12 @@ header #search button{position:static!important;width:calc(40px - 8px)!important
 .drop-menu a:hover{background:var(--mist);color:var(--ink)}
 
 /* 面包屑 —— 全站统一样式与分隔符（›） */
-.breadcrumb{background:transparent!important;border-radius:0!important;padding:16px 0!important;margin-bottom:18px!important;font-size:12.5px;color:var(--slate)}
+.breadcrumb{background:transparent!important;border-radius:0!important;padding:16px 0!important;margin-bottom:18px!important;font-size:14px;color:var(--slate)}
 .breadcrumb ol{list-style:none;margin:0;padding:0}
 .breadcrumb ol li{display:inline-block}
 .breadcrumb ol li + li:before{content:"›";padding:0 8px;color:#A9A196}
 .breadcrumb a{font-size:inherit;color:#A9A196;text-decoration:none}
-.breadcrumb a:hover{color:var(--ink)}
+.breadcrumb a:hover{opacity:.7}
 .breadcrumb li[aria-current="page"]{color:#A9A196}
 .page-title{font-size:24px;font-weight:700;margin:0 0 22px;line-height:1.42857143}
 /* 仅专题列表页（collect/index）：标题带底色与内边距 */
@@ -1105,6 +1105,7 @@ ul.product-grid:after{clear:both}
 }
 
 /* ===== 文章列表页 / 正文页 Web 端 ===== */
+#article-list .page-title{text-align:center;font-size:32px;margin:0 0 30px}
 #article-list .article-cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 #article-list .article-cats .chip{font-size:13px;padding:8px 16px;border:1px solid var(--line);border-radius:18px;color:var(--ink);text-decoration:none;background:var(--paper)}
 #article-list .article-cats .chip:hover{border-color:var(--verm);color:var(--verm)}
@@ -1154,9 +1155,23 @@ ul.product-grid:after{clear:both}
 #article-detail .article-related{margin:0 0 48px}
 #article-detail .article-related-title{margin:0 0 18px;font-size:20px;font-weight:700;line-height:1.4;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:10px}
 /* 专题页：按主题分组展示分类 */
-#article-list .article-topic{margin:0 0 36px}
+#article-list .article-topic{margin:0 0 56px}
 #article-list .article-topic:last-child{margin-bottom:0}
-#article-list .article-topic-name{margin:0 0 18px;font-size:20px;font-weight:700;line-height:1.4;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:10px}
+#article-list .article-topic-name{display:flex;align-items:center;justify-content:center;gap:24px;margin:0 0 26px;font-size:18px;font-weight:600;line-height:1.4;color:var(--ink);text-align:center}
+#article-list .article-topic-name:before,#article-list .article-topic-name:after{content:"";width:56px;height:1px;background:#D9D2C7;flex:none}
+#article-list .article-topic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:30px 24px}
+#article-list .article-topic-item{min-width:0}
+#article-list .article-topic-card{position:relative;display:block;overflow:hidden;text-decoration:none}
+#article-list .article-topic-card img{display:block;width:100%;aspect-ratio:2.35;object-fit:cover}
+#article-list .article-topic-card-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;min-width:46%;margin:0;padding:9px 24px;background:rgba(255,255,255,.72);font-size:18px;font-weight:500;letter-spacing:.06em;color:var(--ink);text-align:center;white-space:nowrap}
+#article-list .article-topic-card:hover .article-topic-card-title{background:rgba(255,255,255,.88)}
+#article-list .article-topic-more{margin-top:10px;text-align:right}
+#article-list .article-topic-more a{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--slate);text-decoration:none}
+#article-list .article-topic-more a svg{width:12px;height:12px;stroke:currentColor}
+#article-list .article-topic-more a:hover{opacity:.7}
+@media(max-width:767px){
+  #article-list .article-topic-grid{grid-template-columns:1fr}
+}
 /* 首页文章模块 */
 .article-module-section{padding:24px 0;background:#ecf1f0}
 #common-home .article-module-section{margin-left:-15px;margin-right:-15px}

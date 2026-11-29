@@ -92,6 +92,7 @@ class ControllerCatalogArticleTopic extends Controller {
 			$data['topics'][] = array(
 				'article_topic_id' => $result['article_topic_id'],
 				'name'             => $result['name'],
+				'sort_order'       => $result['sort_order'],
 				'edit'             => $this->url->link('catalog/article_topic/edit', 'user_token=' . $this->session->data['user_token'] . '&article_topic_id=' . $result['article_topic_id'])
 			);
 		}
@@ -146,6 +147,16 @@ class ControllerCatalogArticleTopic extends Controller {
 			$data['name'] = !empty($topic_info) ? $topic_info['name'] : '';
 		} else {
 			$data['name'] = '';
+		}
+
+		if (isset($this->request->post['sort_order'])) {
+			$data['sort_order'] = $this->request->post['sort_order'];
+		} elseif (isset($this->request->get['article_topic_id'])) {
+			$topic_info = $this->model_catalog_article_topic->getTopic($this->request->get['article_topic_id']);
+
+			$data['sort_order'] = !empty($topic_info) ? $topic_info['sort_order'] : 0;
+		} else {
+			$data['sort_order'] = 0;
 		}
 
 		$data['header'] = $this->load->controller('common/header');

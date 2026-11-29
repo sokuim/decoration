@@ -1,13 +1,13 @@
 <?php
 class ModelCatalogArticleTopic extends Model {
 	public function addTopic($data) {
-		$this->db->query("INSERT INTO " . DB_PREFIX . "article_topic SET name = '" . $this->db->escape($data['name']) . "', status = '1', sort_order = '0', date_added = NOW(), date_modified = NOW()");
+		$this->db->query("INSERT INTO " . DB_PREFIX . "article_topic SET name = '" . $this->db->escape($data['name']) . "', status = '1', sort_order = '" . (int)$data['sort_order'] . "', date_added = NOW(), date_modified = NOW()");
 
 		return $this->db->getLastId();
 	}
 
 	public function editTopic($article_topic_id, $data) {
-		$this->db->query("UPDATE " . DB_PREFIX . "article_topic SET name = '" . $this->db->escape($data['name']) . "', date_modified = NOW() WHERE article_topic_id = '" . (int)$article_topic_id . "'");
+		$this->db->query("UPDATE " . DB_PREFIX . "article_topic SET name = '" . $this->db->escape($data['name']) . "', sort_order = '" . (int)$data['sort_order'] . "', date_modified = NOW() WHERE article_topic_id = '" . (int)$article_topic_id . "'");
 	}
 
 	public function deleteTopic($article_topic_id) {

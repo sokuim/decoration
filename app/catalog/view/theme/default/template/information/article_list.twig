@@ -43,19 +43,15 @@
     {% for topic in topics %}
     <section class="article-topic">
       <h2 class="article-topic-name">{{ topic.name }}</h2>
-      <div class="article-cat-grid">
+      <div class="article-topic-grid">
         {% for category in topic.categories %}
-        <a class="article-cat-card" href="{{ category.href }}">
-          {% if category.thumb %}
-          <div class="article-cat-thumb"><img src="{{ category.thumb }}" alt="{{ category.name }}" loading="lazy"/></div>
-          {% endif %}
-          <div class="article-cat-body">
-            <h3 class="article-cat-name">{{ category.name }}</h3>
-            {% if category.description %}
-            <p class="article-cat-excerpt">{{ category.description }}</p>
-            {% endif %}
-          </div>
-        </a>
+        <div class="article-topic-item">
+          <a class="article-topic-card" href="{{ category.href }}">
+            {% if category.thumb %}<img src="{{ category.thumb }}" alt="{{ category.name }}" loading="lazy"/>{% endif %}
+            <h3 class="article-topic-card-title">{{ category.name }}</h3>
+          </a>
+          <div class="article-topic-more"><a href="{{ category.href }}">{{ text_view_category }}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a></div>
+        </div>
         {% endfor %}
       </div>
     </section>

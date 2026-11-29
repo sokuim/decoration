@@ -10,10 +10,12 @@ $_['text_edit']         = '编辑文章主题';
 
 // Column
 $_['column_name']       = '主题名称';
+$_['column_sort_order'] = '排序';
 $_['column_action']     = '管理';
 
 // Entry
 $_['entry_name']        = '主题名称';
+$_['entry_sort_order']  = '排序';
 
 // Error
 $_['error_permission']  = '错误：您没有权限修改文章主题！';
