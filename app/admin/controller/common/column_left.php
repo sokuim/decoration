@@ -259,6 +259,22 @@ class ControllerCommonColumnLeft extends Controller {
 				);
 			}
 
+			if ($this->user->hasPermission('access', 'design/footer_group')) {
+				$design[] = array(
+					'name'	   => $this->language->get('text_footer_group'),
+					'href'     => $this->url->link('design/footer_group', 'user_token=' . $this->session->data['user_token']),
+					'children' => array()
+				);
+			}
+
+			if ($this->user->hasPermission('access', 'design/footer_link')) {
+				$design[] = array(
+					'name'	   => $this->language->get('text_footer_link'),
+					'href'     => $this->url->link('design/footer_link', 'user_token=' . $this->session->data['user_token']),
+					'children' => array()
+				);
+			}
+
 			if ($design) {
 				$data['menus'][] = array(
 					'id'       => 'menu-design',

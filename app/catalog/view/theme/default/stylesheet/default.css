@@ -285,9 +285,13 @@ a:hover,a:focus{color:var(--ink)}
 h1,h2,h3,h4,h5,h6{color:#211D18}
 .btn-primary{background-color:var(--verm)!important;border-color:var(--verm)!important;color:#fff!important}
 .btn-primary:hover,.btn-primary:focus,.btn-primary:active{background-color:var(--verm-deep)!important;border-color:var(--verm-deep)!important;color:#fff!important}
-footer{background-color:#211D18!important;color:#C9C2B8!important}
-footer a{color:#B3ACA1!important}
-footer a:hover{color:#fff!important}
+footer{padding:0!important;background:transparent!important;color:#C9C2B8!important}
+/* Footer 主体通栏背景，内容由 .wrap 居中 */
+.foot-top-band{width:100%;background:#6e6e6e}
+/* 版权通栏背景与导航一致 */
+.foot-bottom-band{width:100%;background:#313131}
+footer a{color:#fff!important}
+footer a:hover{color:#fff!important;text-decoration:none}
 
 /* 首页轮播图：全宽、多图并排、无圆角，控制条在下方居中 */
 #common-home .module-slideshow{margin:0 -15px;background:#fff}
@@ -344,14 +348,55 @@ footer a:hover{color:#fff!important}
 .block-section{margin:24px 0 28px}
 
 /* 底部 footer —— 对齐 docs/ui */
-.foot-top{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding:52px 0 40px}
+.foot-top{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;padding:0}
+/* 后台配置 footer 链接时：左侧分类，右侧同类别链接横向排列；品牌信息放在链接下方 */
+.foot-top.is-links{display:flex;flex-direction:column}
+.foot-top.is-links .foot-brand{margin:30px 0 0}
+.foot-links{width:100%;padding:40px 0}
+.foot-link-row{display:flex;align-items:flex-start;padding:9px 0}
+.foot-link-heading{flex:0 0 110px;font-size:16px;font-weight:700;color:#fff;line-height:1.9}
+.foot-link-items{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;line-height:1.9}
+.foot-link-items a{position:relative;display:inline-block;padding:0 10px;font-size:14px;color:#fff;text-decoration:none;white-space:nowrap}
+.foot-link-items a:first-child{padding-left:0}
+.foot-link-items a:last-child{padding-right:0}
+.foot-link-items a:hover{color:#fff!important;text-decoration:none}
+/* 悬停时下划线从中间向两侧展开 */
+.foot-link-items a:before{content:"";position:absolute;left:10px;right:10px;bottom:3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:center;transition:transform .25s ease;pointer-events:none}
+.foot-link-items a:first-child:before{left:0}
+.foot-link-items a:last-child:before{right:0}
+.foot-link-items a:hover:before{transform:scaleX(1)}
+.foot-link-items a:not(:last-child):after{content:"|";position:absolute;right:-1px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.28);font-weight:400}
+.foot-link-items a.is-line-end:after{display:none}
+@media(max-width:767px){
+  .foot-top.is-links .foot-link-row{flex-direction:column;padding:10px 0}
+  .foot-top.is-links .foot-link-heading{flex:none}
+  .foot-top.is-links .foot-link-items{margin-top:4px}
+}
+.foot-brand{display:flex;align-items:center;flex-wrap:wrap;gap:14px 32px;padding-bottom:40px}
 .foot-brand .logo{color:#fff}
 .foot-brand .logo img{height:34px;width:auto;display:inline-block;vertical-align:middle}
-.foot-brand p{font-size:13px;color:#A9A196;margin-top:16px;line-height:1.9;max-width:280px}
+/* Logo 右侧的信息页链接：从左到右横向排列，链接之间加分隔线 */
+.foot-info-links{display:flex;flex-wrap:wrap;align-items:center;margin-left:auto}
+.foot-info-links a{position:relative;display:inline-block;padding:0 8px;font-size:11px;color:#fff;text-decoration:none;white-space:nowrap}
+.foot-info-links a:first-child{padding-left:0}
+.foot-info-links a:last-child{padding-right:0}
+.foot-info-links a:hover{color:#fff!important;text-decoration:none}
+.foot-info-links a:before{content:"";position:absolute;left:8px;right:8px;bottom:3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:center;transition:transform .25s ease;pointer-events:none}
+.foot-info-links a:first-child:before{left:0}
+.foot-info-links a:last-child:before{right:0}
+.foot-info-links a:hover:before{transform:scaleX(1)}
+.foot-info-links a:not(:last-child):after{content:"|";position:absolute;right:-1px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.35);font-weight:400}
+.foot-info-links a.is-line-end:after{display:none}
+@media(max-width:767px){
+  .foot-brand{flex-direction:column;align-items:flex-start}
+  .foot-info-links{margin-left:0}
+}
 .foot-col h4{font-size:14px;color:#fff;font-weight:700;margin-bottom:16px}
-.foot-col a{display:block;font-size:13px;color:#B3ACA1;margin-bottom:11px;text-decoration:none}
-.foot-col a:hover{color:#fff}
-.foot-bottom{border-top:1px solid rgba(255,255,255,.1);padding:20px 0;font-size:12px;color:#8E877D;display:flex;justify-content:space-between;align-items:center}
+.foot-col a{position:relative;display:block;font-size:13px;color:#fff;margin-bottom:11px;text-decoration:none}
+.foot-col a:hover{color:#fff;text-decoration:none}
+.foot-col a:before{content:"";position:absolute;left:0;right:0;bottom:3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:center;transition:transform .25s ease;pointer-events:none}
+.foot-col a:hover:before{transform:scaleX(1)}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.1);padding:20px 0;font-size:14px;color:#fff;display:flex;justify-content:center;align-items:center;text-align:center}
 
 
 

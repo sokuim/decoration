@@ -28,7 +28,6 @@ $_['text_my_page'] = 'マイページ';
 $_['text_new_register'] = '新規会員登録';
 $_['text_contact_us'] = 'お問い合わせ';
 $_['text_required_mark'] = '【必須】';
-$_['text_tagline'] = '暮らしに、ちょうどいい。';
 $_['text_login'] = 'ログイン';
 $_['text_logout'] = 'ログアウト';
 $_['text_search'] = '検索';

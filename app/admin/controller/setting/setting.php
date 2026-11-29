@@ -248,12 +248,6 @@ class ControllerSettingSetting extends Controller {
 			$data['config_welcome_text'] = $this->config->get('config_welcome_text');
 		}
 
-		if (isset($this->request->post['config_about_text'])) {
-			$data['config_about_text'] = $this->request->post['config_about_text'];
-		} else {
-			$data['config_about_text'] = $this->config->get('config_about_text');
-		}
-
 		if (isset($this->request->post['config_owner'])) {
 			$data['config_owner'] = $this->request->post['config_owner'];
 		} else {
@@ -340,16 +334,16 @@ class ControllerSettingSetting extends Controller {
 			$data['config_comment'] = $this->config->get('config_comment');
 		}
 
-		if (isset($this->request->post['config_footer_description'])) {
-			$data['config_footer_description'] = $this->request->post['config_footer_description'];
-		} else {
-			$data['config_footer_description'] = $this->config->get('config_footer_description');
-		}
-
 		if (isset($this->request->post['config_topbar_message'])) {
 			$data['config_topbar_message'] = $this->request->post['config_topbar_message'];
 		} else {
 			$data['config_topbar_message'] = $this->config->get('config_topbar_message');
+		}
+
+		if (isset($this->request->post['config_copyright_text'])) {
+			$data['config_copyright_text'] = $this->request->post['config_copyright_text'];
+		} else {
+			$data['config_copyright_text'] = $this->config->get('config_copyright_text');
 		}
 
 		if (isset($this->request->post['config_shipping_info'])) {

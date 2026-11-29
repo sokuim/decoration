@@ -37,7 +37,7 @@ $_['entry_sort_order']       = '排序';
 $_['entry_layout']           = '布局覆盖';
 
 // Help
-$_['help_bottom']            = '是否显示在网站页脚底部链接中';
+$_['help_bottom']            = '是否显示在页脚 Logo 右侧';
 
 // Error
 $_['error_warning']          = '错误：相关数据未键入！';

@@ -399,12 +399,6 @@
                   <input type="text" name="config_welcome_text" value="{{ config_welcome_text }}" placeholder="くらしマートへようこそ" id="input-welcome-text" class="form-control"/>
                 </div>
               </div>
-              <div class="form-group">
-                <label class="col-sm-2 control-label" for="input-about-text">{{ entry_about_text }}</label>
-                <div class="col-sm-10">
-                  <input type="text" name="config_about_text" value="{{ config_about_text }}" placeholder="くらしマートについて" id="input-about-text" class="form-control"/>
-                </div>
-              </div>
               <div class="form-group required">
                 <label class="col-sm-2 control-label" for="input-owner">{{ entry_owner }}</label>
                 <div class="col-sm-10">
@@ -555,15 +549,15 @@ function addDrawerMenu() {
                 </div>
               </div>
               <div class="form-group">
-                <label class="col-sm-2 control-label" for="input-footer-description">{{ entry_footer_description }}</label>
-                <div class="col-sm-10">
-                  <textarea name="config_footer_description" rows="3" placeholder="{{ entry_footer_description }}" id="input-footer-description" class="form-control">{{ config_footer_description }}</textarea>
-                </div>
-              </div>
-              <div class="form-group">
                 <label class="col-sm-2 control-label" for="input-topbar-message">{{ entry_topbar_message }}</label>
                 <div class="col-sm-10">
                   <textarea name="config_topbar_message" rows="2" placeholder="{{ entry_topbar_message }}" id="input-topbar-message" class="form-control">{{ config_topbar_message }}</textarea>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-copyright-text">{{ entry_copyright_text }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="config_copyright_text" value="{{ config_copyright_text }}" placeholder="© 2026 SokuMart" id="input-copyright-text" class="form-control"/>
                 </div>
               </div>
               <div class="form-group">

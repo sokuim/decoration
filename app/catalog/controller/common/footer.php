@@ -3,18 +3,18 @@ class ControllerCommonFooter extends Controller {
 	public function index() {
 		$this->load->language('common/footer');
 
-		if ($this->config->get('config_about_text')) {
-			$data['text_about'] = $this->config->get('config_about_text');
-		}
+		$this->load->model('design/footer');
 
-		$this->load->model('catalog/information');
-
-		$data['informations'] = array();
+		$data['footer_groups'] = $this->model_design_footer->getFooterGroups();
 
 		$data['name'] = $this->config->get('config_name');
 		$data['logo'] = is_file(DIR_IMAGE . $this->config->get('config_logo')) ? $this->config->get('config_url') . 'image/' . $this->config->get('config_logo') : '';
 		$data['transparent_logo'] = is_file(DIR_IMAGE . $this->config->get('config_transparent_logo')) ? $this->config->get('config_url') . 'image/' . $this->config->get('config_transparent_logo') : '';
-		$data['footer_description'] = $this->config->get('config_footer_description');
+
+		// Logo 右侧显示的信息页链接
+		$this->load->model('catalog/information');
+
+		$data['informations'] = array();
 
 		foreach ($this->model_catalog_information->getInformations() as $result) {
 			if ($result['bottom']) {
@@ -25,21 +25,14 @@ class ControllerCommonFooter extends Controller {
 			}
 		}
 
-		$data['contact'] = $this->url->link('information/contact');
-		$data['return'] = $this->url->link('account/return/add');
-		$data['sitemap'] = $this->url->link('information/sitemap');
-		$data['tracking'] = $this->url->link('information/tracking');
-		$data['manufacturer'] = $this->url->link('product/manufacturer');
-		$data['voucher'] = $this->url->link('account/voucher');
-		$data['affiliate'] = $this->url->link('affiliate/login');
-		$data['special'] = $this->url->link('product/special');
-		$data['article'] = $this->url->link('information/article');
-		$data['account'] = $this->url->link('account/account');
-		$data['order'] = $this->url->link('account/order');
 		$data['wishlist'] = $this->url->link('account/wishlist');
-		$data['newsletter'] = $this->url->link('account/newsletter');
 
-		$data['powered'] = sprintf($this->language->get('text_powered'), $this->config->get('config_name'), date('Y', time()));
+		// 版权信息：后台未配置时使用默认格式
+		$data['copyright_text'] = trim((string)$this->config->get('config_copyright_text'));
+
+		if ($data['copyright_text'] === '') {
+			$data['copyright_text'] = '© ' . date('Y') . ' ' . $this->config->get('config_name');
+		}
 
 		// Whos Online
 		if ($this->config->get('config_customer_online')) {
