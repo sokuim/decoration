@@ -4,15 +4,13 @@
   <h1 class="page-title">{{ heading_title }}</h1>
   {{ content_top }}
   {% if products %}
-  <div class="sortbar">
-    <span class="total">{{ results }}</span>
-  </div>
   <div class="list-grid">
     {% for product in products %}
     {{ include(helper.template('_partial/product/product_single')) }}
     {% endfor %}
   </div>
   <div class="pagination-wrap">{{ pagination }}</div>
+  <div class="results">{{ results }}</div>
   {% else %}
   <p>{{ text_no_results }}</p>
   <div class="buttons">

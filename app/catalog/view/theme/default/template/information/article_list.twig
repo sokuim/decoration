@@ -1,34 +1,37 @@
 {{ header }}
 <div id="article-list" class="wrap">
   {{ include(helper.template('_partial/breadcrumb')) }}
+  {% if article_category_id %}
+  <div class="article-cat-hero{% if not category_image %} no-image{% endif %}">
+    {% if category_image %}
+    <div class="article-cat-media"><img src="{{ category_image }}" alt="{{ heading_title }}" loading="lazy"/>
+      <div class="article-cat-overlay">
+        <div class="article-cat-caption">
+          <h1 class="article-cat-title">{{ heading_title }}</h1>
+          {% if category_description %}<div class="article-cat-desc">{{ category_description }}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="article-cat-overlay">
+      <div class="article-cat-caption">
+        <h1 class="article-cat-title">{{ heading_title }}</h1>
+        {% if category_description %}<div class="article-cat-desc">{{ category_description }}</div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
   <h1 class="page-title">{{ heading_title }}</h1>
+  {% endif %}
   {{ content_top }}
   {% if article_category_id %}
-  {% if category_image or category_description %}
-  <div class="article-cat-hero">
-    {% if category_image %}
-    <div class="article-cat-media"><img src="{{ category_image }}" alt="{{ heading_title }}" loading="lazy"/></div>
-    {% endif %}
-    {% if category_description %}
-    <div class="article-cat-desc">{{ category_description }}</div>
-    {% endif %}
-  </div>
-  {% endif %}
-  {% if categories %}
-  <div class="article-cats">
-    <a class="chip" href="{{ helper.url.link('information/article') }}">{{ text_category }}</a>
-    {% for category in categories %}
-    <a class="chip{% if category.article_category_id == article_category_id %} active{% endif %}" href="{{ category.href }}">{{ category.name }}</a>
-    {% endfor %}
-  </div>
-  {% endif %}
   {% if articles %}
   <div class="article-list">
     {% for article in articles %}
     <a class="article-item" href="{{ article.href }}">
+      <div class="article-thumb">{% if article.image %}<img src="{{ article.image }}" alt="{{ article.title }}" loading="lazy"/>{% endif %}</div>
       <h2 class="article-title">{{ article.title }}</h2>
-      <span class="article-date">{{ article.date_added }}</span>
-      <p class="article-desc">{{ article.description }}</p>
     </a>
     {% endfor %}
   </div>

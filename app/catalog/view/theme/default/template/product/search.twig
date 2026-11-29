@@ -86,10 +86,8 @@
           {% endfor %}
         </div>
       </div>
-      <div class="sortbar">
-        <span class="total">{{ results }}</span>
-      </div>
       <div class="pagination-wrap">{{ pagination }}</div>
+      <div class="results">{{ results }}</div>
       {% else %}
       <p>{{ text_no_results }}</p>
       {% endif %}

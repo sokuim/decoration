@@ -19,7 +19,11 @@ class ControllerInformationArticle extends Controller {
 			$page = 1;
 		}
 
-		$limit = 10;
+		$limit = (int)$this->config->get('theme_' . $this->config->get('config_theme') . '_article_limit');
+
+		if ($limit < 1) {
+			$limit = 10;
+		}
 
 		$seo_replace = array('site_name' => $site_name);
 
@@ -225,9 +229,18 @@ class ControllerInformationArticle extends Controller {
 			$description = strip_tags(html_entity_decode($result['description'], ENT_QUOTES, 'UTF-8'));
 			$description = trim(preg_replace('/\s+/u', ' ', $description));
 
+			$image = '';
+			if (!empty($result['image']) && is_file(DIR_IMAGE . $result['image'])) {
+				$image_info = getimagesize(DIR_IMAGE . $result['image']);
+				$image_height = ($image_info && $image_info[0]) ? (int)round(480 * $image_info[1] / $image_info[0]) : 320;
+
+				$image = $this->model_tool_image->resize($result['image'], 480, $image_height);
+			}
+
 			$data['articles'][] = array(
 				'article_id'  => $result['article_id'],
 				'title'       => $result['title'],
+				'image'       => $image,
 				'description' => utf8_substr($description, 0, 90) . '…',
 				'date_added'  => date('Y.m.d', strtotime($result['date_added'])),
 				'href'        => $this->url->link('information/article/info', 'article_id=' . $result['article_id'])
@@ -248,7 +261,7 @@ class ControllerInformationArticle extends Controller {
 
 		$data['pagination'] = $pagination->render();
 
-		$data['results'] = sprintf($this->language->get('text_pagination'), ($article_total) ? (($page - 1) * $limit) + 1 : 0, ((($page - 1) * $limit) > ($article_total - $limit)) ? $article_total : ((($page - 1) * $limit) + $limit), $article_total, ceil($article_total / $limit));
+		$data['results'] = sprintf($this->language->get('text_pagination_summary'), $article_total, $page, max(1, (int)ceil($article_total / $limit)));
 
 		$this->document->addLink($this->url->link('information/article', ($article_category_id ? 'article_category_id=' . $article_category_id : '') . ($page > 1 ? ($article_category_id ? '&' : '') . 'page=' . $page : '')), 'canonical');
 
@@ -399,13 +412,28 @@ class ControllerInformationArticle extends Controller {
 			if (!empty($article_info['image']) && is_file(DIR_IMAGE . $article_info['image'])) {
 				$this->load->model('tool/image');
 
-				$data['article_image'] = $this->model_tool_image->resize($article_info['image'], 1200, 600);
+				$image_info = getimagesize(DIR_IMAGE . $article_info['image']);
+				$image_height = ($image_info && $image_info[0]) ? (int)round(1200 * $image_info[1] / $image_info[0]) : 600;
+
+				$data['article_image'] = $this->model_tool_image->resize($article_info['image'], 1200, $image_height);
 			}
 
 			// 关联商品
 			$data['products'] = array();
 
 			$this->load->model('catalog/product');
+
+			$wishlist_ids = array();
+
+			if ($this->customer->isLogged()) {
+				$this->load->model('account/wishlist');
+
+				foreach ($this->model_account_wishlist->getWishlist() as $wishlist) {
+					$wishlist_ids[] = (int)$wishlist['product_id'];
+				}
+			} elseif (isset($this->session->data['wishlist']) && is_array($this->session->data['wishlist'])) {
+				$wishlist_ids = array_map('intval', $this->session->data['wishlist']);
+			}
 
 			$width = $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_width');
 			$height = $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_height');
@@ -414,8 +442,17 @@ class ControllerInformationArticle extends Controller {
 				$product_info = $this->model_catalog_product->getProduct($product_id);
 
 				if ($product_info) {
-					$data['products'][] = $this->model_catalog_product->handleSingleProduct($product_info, $width, $height);
+					$product = $this->model_catalog_product->handleSingleProduct($product_info, $width, $height);
+
+					$product['in_wishlist'] = in_array((int)$product_info['product_id'], $wishlist_ids, true);
+
+					$data['products'][] = $product;
 				}
+			}
+
+			if ($data['products']) {
+				$this->document->addStyle('catalog/view/javascript/jquery/swiper/css/swiper.min.css');
+				$this->document->addScript('catalog/view/javascript/jquery/swiper/js/swiper.min.js');
 			}
 
 			$data['continue'] = $this->url->link('information/article');

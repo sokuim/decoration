@@ -1,38 +1,74 @@
 {{ header }}
-<div id="article-detail" class="wrap">
-  {{ include(helper.template('_partial/breadcrumb')) }}
-  {{ content_top }}
-  <article class="article-card">
-    <header class="article-head">
-      <h1 class="article-title">{{ heading_title }}</h1>
-      <div class="article-date">{{ date_added }}</div>
-    </header>
-    {% if article_image %}
-    <div class="article-media"><img src="{{ article_image }}" alt="{{ heading_title }}" loading="lazy"/></div>
-    {% endif %}
-    <div class="article-body">{{ description }}</div>
-    <div class="article-actions">
-      <a href="{{ continue }}" class="article-back-btn">{{ text_article }}</a>
-    </div>
-  </article>
-  {% if products %}
-  <section class="article-related">
-    <h2 class="article-related-title">{{ text_related_products }}</h2>
-    <div class="list-grid">
-      {% for product in products %}
-      <div class="product-thumb">
-        <div class="image">
-          <a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" loading="lazy" decoding="async"/></a>
+<div id="article-detail">
+  <div class="container-inner">
+    {{ include(helper.template('_partial/breadcrumb')) }}
+    {{ content_top }}
+    <article class="article-card">
+      <header class="article-head">
+        <h1 class="article-title">{{ heading_title }}</h1>
+        <div class="article-date">{{ date_added }}</div>
+      </header>
+      {% if article_image %}
+      <div class="article-media"><img src="{{ article_image }}" alt="{{ heading_title }}" loading="lazy"/></div>
+      {% endif %}
+      <div class="article-body">{{ description }}</div>
+      {% if products %}
+      <section class="article-related">
+        <h2 class="article-related-title">{{ text_related_products }}</h2>
+        <div class="recently-viewed-slider article-related-slider">
+          {% if products|length > 5 %}
+          <button type="button" class="recently-viewed-arrow article-related-prev" aria-label="前へ"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+          {% endif %}
+          <div class="recently-viewed-viewport">
+            <div id="article-related-swiper" class="swiper-container">
+              <div class="swiper-wrapper">
+                {% for product in products %}
+                <div class="swiper-slide">
+                  {{ include(helper.template('_partial/product/product_card'), {hide_compare: true, hide_wishlist_alert: true, wishlist_state: true, hide_cart: true}) }}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          {% if products|length > 5 %}
+          <button type="button" class="recently-viewed-arrow article-related-next" aria-label="次へ"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          {% endif %}
         </div>
-        <div class="caption">
-          <h4 class="product-name"><a href="{{ product.href }}" title="{{ product.name }}">{{ product.name }}</a></h4>
-          {{ include(helper.template('_partial/product/price_block')) }}
-        </div>
+      </section>
+      <script type="text/javascript"><!--
+      jQuery(document).ready(function($) {
+        new Swiper('#article-related-swiper', {
+          slidesPerView: 5,
+          slidesPerGroup: 1,
+          spaceBetween: 10,
+          watchOverflow: true,
+          navigation: {
+            nextEl: '.article-related-next',
+            prevEl: '.article-related-prev'
+          }
+        });
+
+        // 收藏/取消收藏切换
+        $('#article-related-swiper').on('click', '.wishlist-toggle', function() {
+          var $btn = $(this);
+          var product_id = $btn.attr('data-product-id');
+
+          if ($btn.hasClass('is-active')) {
+            wishlist.remove(product_id, false);
+            $btn.removeClass('is-active').find('i').removeClass('fa-heart').addClass('fa-heart-o');
+          } else {
+            wishlist.add(product_id, false);
+            $btn.addClass('is-active').find('i').removeClass('fa-heart-o').addClass('fa-heart');
+          }
+        });
+      });
+      --></script>
+      {% endif %}
+      <div class="article-actions">
+        <a href="{{ continue }}" class="article-back-btn">{{ text_article }}</a>
       </div>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
-  {{ content_bottom }}
+    </article>
+    {{ content_bottom }}
+  </div>
 </div>
 {{ footer }}

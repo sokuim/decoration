@@ -150,6 +150,14 @@ class ControllerExtensionThemeDefault extends Controller {
 			$data['theme_default_product_limit'] = 15;
 		}
 
+		if (isset($this->request->post['theme_default_article_limit'])) {
+			$data['theme_default_article_limit'] = $this->request->post['theme_default_article_limit'];
+		} elseif (isset($setting_info['theme_default_article_limit'])) {
+			$data['theme_default_article_limit'] = $setting_info['theme_default_article_limit'];
+		} else {
+			$data['theme_default_article_limit'] = 10;
+		}
+
 		if (isset($this->request->post['theme_default_status'])) {
 			$data['theme_default_status'] = $this->request->post['theme_default_status'];
 		} elseif (isset($setting_info['theme_default_status'])) {

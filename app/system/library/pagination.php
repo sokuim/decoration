@@ -41,66 +41,49 @@ class Pagination {
 			$limit = $this->limit;
 		}
 
-		$num_links = $this->num_links;
-		$num_pages = ceil($total / $limit);
+		$num_pages = (int)ceil($total / $limit);
+
+		if ($num_pages <= 1) {
+			return '';
+		}
 
 		$this->url = str_replace('%7Bpage%7D', '{page}', $this->url);
 
+		if ($num_pages <= 4) {
+			$pages = range(1, $num_pages);
+		} elseif ($page <= 3) {
+			$pages = array(1, 2, 3, $num_pages);
+		} elseif ($page >= $num_pages - 2) {
+			$pages = array(1, $num_pages - 2, $num_pages - 1, $num_pages);
+		} else {
+			$pages = array(1, $page - 1, $page, $num_pages);
+		}
+
+		$pages = array_values(array_unique($pages));
+		sort($pages);
+
 		$output = '<ul class="pagination">';
 
-		if ($page > 1) {
-			$output .= '<li><a href="' . str_replace(array('&amp;page={page}', '?page={page}', '&page={page}'), '', $this->url) . '">' . $this->text_first . '</a></li>';
-			
-			if ($page - 1 === 1) {
-				$output .= '<li><a href="' . str_replace(array('&amp;page={page}', '?page={page}', '&page={page}'), '', $this->url) . '">' . $this->text_prev . '</a></li>';
+		$previous = 0;
+
+		foreach ($pages as $i) {
+			if ($previous && ($i - $previous) > 1) {
+				$output .= '<li class="ellipsis"><span>…</span></li>';
+			}
+
+			if ($page == $i) {
+				$output .= '<li class="active"><span>' . $i . '</span></li>';
+			} elseif ($i === 1) {
+				$output .= '<li><a href="' . str_replace(array('&amp;page={page}', '?page={page}', '&page={page}'), '', $this->url) . '">' . $i . '</a></li>';
 			} else {
-				$output .= '<li><a href="' . str_replace('{page}', $page - 1, $this->url) . '">' . $this->text_prev . '</a></li>';
-			}
-		}
-
-		if ($num_pages > 1) {
-			if ($num_pages <= $num_links) {
-				$start = 1;
-				$end = $num_pages;
-			} else {
-				$start = $page - floor($num_links / 2);
-				$end = $page + floor($num_links / 2);
-
-				if ($start < 1) {
-					$end += abs($start) + 1;
-					$start = 1;
-				}
-
-				if ($end > $num_pages) {
-					$start -= ($end - $num_pages);
-					$end = $num_pages;
-				}
+				$output .= '<li><a href="' . str_replace('{page}', $i, $this->url) . '">' . $i . '</a></li>';
 			}
 
-			for ($i = $start; $i <= $end; $i++) {
-				if ($page == $i) {
-					$output .= '<li class="active"><span>' . $i . '</span></li>';
-				} else {
-					if ($i === 1) {
-						$output .= '<li><a href="' . str_replace(array('&amp;page={page}', '?page={page}', '&page={page}'), '', $this->url) . '">' . $i . '</a></li>';
-					} else {
-						$output .= '<li><a href="' . str_replace('{page}', $i, $this->url) . '">' . $i . '</a></li>';
-					}
-				}
-			}
-		}
-
-		if ($page < $num_pages) {
-			$output .= '<li><a href="' . str_replace('{page}', $page + 1, $this->url) . '">' . $this->text_next . '</a></li>';
-			$output .= '<li><a href="' . str_replace('{page}', $num_pages, $this->url) . '">' . $this->text_last . '</a></li>';
+			$previous = $i;
 		}
 
 		$output .= '</ul>';
 
-		if ($num_pages > 1) {
-			return $output;
-		} else {
-			return '';
-		}
+		return $output;
 	}
 }

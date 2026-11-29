@@ -19,6 +19,7 @@ $_['text_none'] = ' ---選択無し--- ';
 $_['text_select'] = '選択してください';
 $_['text_all_zones'] = 'すべての地域';
 $_['text_pagination'] = '表示 %d ～ %d  %d件中 (%d ページ)';
+$_['text_pagination_summary'] = '%d件 (%d/%dページ)';
 $_['text_loading'] = 'ロード中...';
 $_['text_no_results'] = '結果無し!';
 $_['text_layer_popup_title'] = 'お知らせ';
