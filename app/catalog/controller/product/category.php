@@ -196,19 +196,22 @@ class ControllerProductCategory extends Controller {
 
 			$data['categories'] = array();
 
-			$results = $this->model_catalog_category->getCategories($category_id);
+			// 仅一级分类页展示其二级分类，避免出现三级及更深层级
+			if (empty($parts)) {
+				$results = $this->model_catalog_category->getCategories($category_id);
 
-			foreach ($results as $result) {
-				$filter_data = array(
-					'filter_category_id'  => $result['category_id'],
-					'filter_sub_category' => true
-				);
+				foreach ($results as $result) {
+					$filter_data = array(
+						'filter_category_id'  => $result['category_id'],
+						'filter_sub_category' => true
+					);
 
-				$data['categories'][] = array(
-					'name' => $result['name'] . ($this->config->get('config_product_count') ? ' (' . $this->model_catalog_product->getTotalProducts($filter_data) . ')' : ''),
-					'thumb' => $this->model_tool_image->resize($result['image']),
-					'href' => $this->url->link('product/category', 'path=' . $this->request->get['path'] . '_' . $result['category_id'] . $url)
-				);
+					$data['categories'][] = array(
+						'name' => $result['name'] . ($this->config->get('config_product_count') ? ' (' . $this->model_catalog_product->getTotalProducts($filter_data) . ')' : ''),
+						'thumb' => $this->model_tool_image->resize($result['image']),
+						'href' => $this->url->link('product/category', 'path=' . $this->request->get['path'] . '_' . $result['category_id'] . $url)
+					);
+				}
 			}
 
 			$data['products'] = array();

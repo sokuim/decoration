@@ -58,12 +58,9 @@ class ControllerProductCategoryList extends Controller {
 			$children = $this->model_catalog_category->getCategories($category['category_id']);
 
 			foreach ($children as $child) {
-				$child_description = $this->getPlainDescription($child['description']);
-
 				$children_data[] = array(
 					'name'        => $child['name'],
-					'description' => $child_description,
-					'thumb'       => $this->model_tool_image->resize($child['image'], 120, 120, false),
+					'thumb'       => $this->resizeByWidth($child['image'], 480),
 					'href'        => $this->url->link('product/category', 'path=' . $category['category_id'] . '_' . $child['category_id'])
 				);
 			}
@@ -72,8 +69,7 @@ class ControllerProductCategoryList extends Controller {
 				'category_id' => $category['category_id'],
 				'name'        => $category['name'],
 				'description' => $this->getPlainDescription($category['description']),
-				'thumb'       => $this->model_tool_image->resize($category['image'], 320, 240, false),
-				'thumb_square' => $this->model_tool_image->resize($category['image'], 200, 200, false),
+				'thumb'       => $this->resizeByWidth($category['image'], 1200),
 				'href'        => $this->url->link('product/category', 'path=' . $category['category_id']),
 				'children'    => $children_data
 			);
@@ -110,6 +106,29 @@ class ControllerProductCategoryList extends Controller {
 		$data['header'] = $this->load->controller('common/header');
 
 		$this->response->setOutput($this->load->view('product/category_list', $data));
+	}
+
+	// 按指定宽度等比缩放图片，避免补白边
+	private function resizeByWidth($image, $width) {
+		if (!$image) {
+			return '';
+		}
+
+		$file = DIR_IMAGE . $image;
+
+		if (!is_file($file)) {
+			return '';
+		}
+
+		$size = getimagesize($file);
+
+		if (!$size) {
+			return '';
+		}
+
+		$height = max(1, (int)round($width * $size[1] / $size[0]));
+
+		return $this->model_tool_image->resize($image, $width, $height, false);
 	}
 
 	// 取分类描述的纯文本（完整输出，不截断）
