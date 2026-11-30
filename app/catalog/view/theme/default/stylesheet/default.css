@@ -72,17 +72,18 @@ header #search button{position:static!important;width:calc(40px - 8px)!important
 .act-account svg{width:36px;height:36px;display:block;align-self:center}
 .act:hover,.act:focus{color:var(--ink);opacity:.7}
 .act-menu{background:none;border:0;padding:0;font-family:inherit;font-weight:400}
-.menu-panel{display:block;position:absolute;top:calc(100% + 17px);right:0;min-width:220px;padding:8px 0;background:#fff;border:0;border-radius:8px;box-shadow:0 10px 30px rgba(33,29,24,.15);z-index:70;opacity:0;visibility:hidden;transition:opacity .15s ease,visibility .15s ease}
+/* 面板整体下移，确保三角与阴影不覆盖 header 底部边框（避免悬停时底边抖动） */
+.menu-panel{display:block;position:absolute;top:calc(100% + 27px);right:0;min-width:220px;padding:8px 0;background:#fff;border:0;border-radius:8px;box-shadow:0 10px 30px rgba(33,29,24,.15);z-index:70;opacity:0;visibility:hidden;transition:opacity .15s ease,visibility .15s ease}
 /* 指向「メニュー」按钮的倒三角 */
 .menu-panel:before{content:"";position:absolute;top:-9px;right:18px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:9px solid #fff;filter:drop-shadow(0 -2px 2px rgba(33,29,24,.06))}
 /* 鼠标移入「メニュー」项显示，移出隐藏；通过透明区域跨过 15px 间隙 */
 .menu-item:hover .menu-panel,.menu-item:focus-within .menu-panel{opacity:1;visibility:visible}
-.menu-item:hover:after{content:"";position:absolute;left:0;right:0;top:100%;height:17px}
-.cart-item:hover:after{content:"";position:absolute;left:0;right:0;top:100%;height:17px}
+.menu-item:hover:after{content:"";position:absolute;left:0;right:0;top:100%;height:27px}
+.cart-item:hover:after{content:"";position:absolute;left:0;right:0;top:100%;height:27px}
 
 /* 购物车下拉面板 */
 .actions>li.cart-item{position:relative}
-.cart-panel{position:absolute;top:calc(100% + 17px);right:-78px;width:430px;max-width:calc(100vw - 48px);padding:20px;background:#fff;border-radius:10px;box-shadow:0 24px 60px rgba(33,29,24,.18);z-index:70;opacity:0;visibility:hidden;transition:opacity .15s ease,visibility .15s ease}
+.cart-panel{position:absolute;top:calc(100% + 27px);right:-78px;width:430px;max-width:calc(100vw - 48px);padding:20px;background:#fff;border-radius:10px;box-shadow:0 24px 60px rgba(33,29,24,.18);z-index:70;opacity:0;visibility:hidden;transition:opacity .15s ease,visibility .15s ease}
 .cart-panel:before{content:"";position:absolute;top:-10px;right:89px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:10px solid #fff;filter:drop-shadow(0 -2px 2px rgba(33,29,24,.06))}
 .cart-item:hover .cart-panel,.cart-item:focus-within .cart-panel{opacity:1;visibility:visible}
 .cart-panel-list{list-style:none;margin:0;padding:0;max-height:360px;overflow-y:auto}
@@ -109,10 +110,10 @@ header #search button{position:static!important;width:calc(40px - 8px)!important
 
 /* 收藏下拉面板（未登录提示） */
 .actions>li.wishlist-item{position:relative}
-.wishlist-panel{position:absolute;top:calc(100% + 17px);right:-142px;width:430px;max-width:calc(100vw - 48px);padding:24px;background:#fff;border-radius:10px;box-shadow:0 24px 60px rgba(33,29,24,.18);z-index:70;opacity:0;visibility:hidden;transition:opacity .15s ease,visibility .15s ease}
+.wishlist-panel{position:absolute;top:calc(100% + 27px);right:-142px;width:430px;max-width:calc(100vw - 48px);padding:24px;background:#fff;border-radius:10px;box-shadow:0 24px 60px rgba(33,29,24,.18);z-index:70;opacity:0;visibility:hidden;transition:opacity .15s ease,visibility .15s ease}
 .wishlist-panel:before{content:"";position:absolute;top:-10px;right:167px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:10px solid #fff;filter:drop-shadow(0 -2px 2px rgba(33,29,24,.06))}
 .wishlist-item:hover .wishlist-panel,.wishlist-item:focus-within .wishlist-panel{opacity:1;visibility:visible}
-.wishlist-item:hover:after{content:"";position:absolute;left:0;right:0;top:100%;height:17px}
+.wishlist-item:hover:after{content:"";position:absolute;left:0;right:0;top:100%;height:27px}
 .wishlist-panel-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:var(--ink)}
 .wishlist-panel-title svg{width:26px;height:26px;stroke:var(--verm);fill:none;flex:none}
 .wishlist-panel p{margin:18px 0 0;font-size:15px;line-height:1.9;color:var(--ink)}
