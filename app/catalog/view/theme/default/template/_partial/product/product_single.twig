@@ -1,16 +1,29 @@
-<div class="product-thumb">
-  <div class="image">
-  	<a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-responsive" loading="lazy" decoding="async" /></a>
+{% set card_link = card_link is defined and card_link %}
+{% set button_group %}
   	<div class="button-group">
+	  	{% if wishlist_state is defined and wishlist_state %}
+	  	{% set is_wishlisted = product.in_wishlist is defined and product.in_wishlist %}
+	  	<button type="button" class="btn btn-default wishlist-toggle{% if is_wishlisted %} is-active{% endif %}" data-product-id="{{ product.product_id }}" data-toggle="tooltip" title="{{ button_wishlist }}">{% if is_wishlisted %}<i class="fa fa-heart"></i>{% else %}<i class="fa fa-heart-o"></i>{% endif %}</button>
+	  	{% else %}
 	  	<button type="button" class="btn btn-default" data-toggle="tooltip" title="{{ button_wishlist }}" onclick="wishlist.add('{{ product.product_id }}');"><i class="fa fa-heart"></i></button>
-	  	<button type="button" class="btn btn-default" data-toggle="tooltip" title="{{ button_compare }}" onclick="compare.add('{{ product.product_id }}');"><i class="fa fa-exchange"></i></button>
+	  	{% endif %}
+	  	{% if show_compare is not defined or show_compare %}<button type="button" class="btn btn-default" data-toggle="tooltip" title="{{ button_compare }}" onclick="compare.add('{{ product.product_id }}');"><i class="fa fa-exchange"></i></button>{% endif %}
   	</div>
+{% endset %}
+<div class="product-thumb{% if card_link %} product-thumb-linked{% endif %}">
+  {% if card_link %}<a class="product-thumb-link" href="{{ product.href }}" aria-label="{{ product.name }}">{% endif %}
+  <div class="image">
+  	{% if card_link %}<img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-responsive" loading="lazy" decoding="async" />{% else %}<a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-responsive" loading="lazy" decoding="async" /></a>{% endif %}
+  	{% if not card_link %}{{ button_group }}{% endif %}
   </div>
   <div class="caption">
-    {{ include(helper.template('_partial/product/rating_block')) }}
-    <h4 class="product-name"><a href="{{ product.href }}" title="{{ product.name }}">{{ product.name }}</a></h4>
-    <p class="product-description hidden-xs">{{ product.description }}</p>
+    {% if show_rating is not defined or show_rating %}{{ include(helper.template('_partial/product/rating_block')) }}{% endif %}
+    {% set name_tag = name_tag|default('h4') %}
+    <{{ name_tag }} class="product-name">{% if card_link %}{{ product.name }}{% else %}<a href="{{ product.href }}" title="{{ product.name }}">{{ product.name }}</a>{% endif %}</{{ name_tag }}>
+    {% if show_description is not defined or show_description %}<p class="product-description hidden-xs">{{ product.description }}</p>{% endif %}
     {{ include(helper.template('_partial/product/price_block')) }}
-	  {{ include(helper.template('_partial/product/product_button_block')) }}
+    {% if show_cart is not defined or show_cart %}{{ include(helper.template('_partial/product/product_button_block')) }}{% endif %}
   </div>
+  {% if card_link %}</a>
+  {{ button_group }}{% endif %}
 </div>
