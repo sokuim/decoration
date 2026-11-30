@@ -49,26 +49,38 @@ class Pagination {
 
 		$this->url = str_replace('%7Bpage%7D', '{page}', $this->url);
 
-		if ($num_pages <= 4) {
-			$pages = range(1, $num_pages);
-		} elseif ($page <= 3) {
-			$pages = array(1, 2, 3, $num_pages);
-		} elseif ($page >= $num_pages - 2) {
-			$pages = array(1, $num_pages - 2, $num_pages - 1, $num_pages);
-		} else {
-			$pages = array(1, $page - 1, $page, $num_pages);
+		// 当前页居中显示 5 个连续页码，两侧按需显示省略号与首尾页
+		$window = 5;
+
+		$start = max(1, min($page - 2, $num_pages - $window + 1));
+		$end = min($num_pages, $start + $window - 1);
+		$start = max(1, $end - $window + 1);
+
+		$pages = range($start, $end);
+
+		if ($start > 1) {
+			if ($start > 2) {
+				$pages = array_merge(array(1, '...'), $pages);
+			} else {
+				$pages = array_merge(array(1), $pages);
+			}
 		}
 
-		$pages = array_values(array_unique($pages));
-		sort($pages);
+		if ($end < $num_pages) {
+			if ($end < $num_pages - 1) {
+				$pages[] = '...';
+			}
+
+			$pages[] = $num_pages;
+		}
 
 		$output = '<ul class="pagination">';
 
-		$previous = 0;
-
 		foreach ($pages as $i) {
-			if ($previous && ($i - $previous) > 1) {
+			if ($i === '...') {
 				$output .= '<li class="ellipsis"><span>…</span></li>';
+
+				continue;
 			}
 
 			if ($page == $i) {
@@ -78,8 +90,6 @@ class Pagination {
 			} else {
 				$output .= '<li><a href="' . str_replace('{page}', $i, $this->url) . '">' . $i . '</a></li>';
 			}
-
-			$previous = $i;
 		}
 
 		$output .= '</ul>';

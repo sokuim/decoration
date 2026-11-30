@@ -4,7 +4,7 @@
   <h1 class="page-title">{{ heading_title }}</h1>
   {{ content_top }}
   {% if products %}
-  <div class="list-grid">
+  <div class="list-grid product-card-grid">
     {% for product in products %}
     {{ include(helper.template('_partial/product/product_single'), {show_rating: false, show_cart: false, show_description: false, show_compare: false, wishlist_state: true, name_tag: 'h2', card_link: true}) }}
     {% endfor %}

@@ -72,8 +72,25 @@ class ControllerProductLatest extends Controller {
 
 		$results = $this->model_catalog_product->getProducts($filter_data);
 
+		// 已登录读取收藏商品；游客读取会话中的收藏，用于区分实心/空心
+		$wishlist_ids = array();
+
+		if ($this->customer->isLogged()) {
+			$this->load->model('account/wishlist');
+
+			foreach ($this->model_account_wishlist->getWishlist() as $wishlist) {
+				$wishlist_ids[] = (int)$wishlist['product_id'];
+			}
+		} elseif (isset($this->session->data['wishlist']) && is_array($this->session->data['wishlist'])) {
+			$wishlist_ids = array_map('intval', $this->session->data['wishlist']);
+		}
+
 		foreach ($results as $result) {
-			$data['products'][] = $this->model_catalog_product->handleSingleProduct($result, $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_height'));
+			$product = $this->model_catalog_product->handleSingleProduct($result, $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_height'));
+
+			$product['in_wishlist'] = in_array((int)$result['product_id'], $wishlist_ids, true);
+
+			$data['products'][] = $product;
 		}
 
 		$pagination = new Pagination();
