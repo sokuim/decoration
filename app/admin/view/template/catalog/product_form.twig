@@ -117,99 +117,86 @@
               </div>
             </div>
             <div class="tab-pane" id="tab-attribute-settings">
-              <ul class="nav nav-tabs" id="attribute-group-tabs">
-                <li class="active"><a href="#attr-group-general" data-toggle="tab">{{ text_group_general }}</a></li>
-                <li><a href="#attr-group-bag" data-toggle="tab">{{ text_group_bag }}</a></li>
-                <li><a href="#attr-group-watch" data-toggle="tab">{{ text_group_watch }}</a></li>
-              </ul>
-              <div class="tab-content">
-                <div class="tab-pane active" id="attr-group-general">
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-model">{{ entry_model }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="model" value="{{ model }}" placeholder="{{ entry_model }}" id="input-model" class="form-control"/>
-                      {% if error_model %}
-                      <div class="text-danger">{{ error_model }}</div>
-                      {% endif %}
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-material">{{ entry_material }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="material" value="{{ material }}" placeholder="{{ entry_material }}" id="input-material" class="form-control"/>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-size">{{ entry_size }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="size" value="{{ size }}" placeholder="{{ entry_size }}" id="input-size" class="form-control"/>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-specification">{{ entry_specification }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="specification" value="{{ specification }}" placeholder="{{ entry_specification }}" id="input-specification" class="form-control"/>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-accessory">{{ entry_accessory }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="accessory" value="{{ accessory }}" placeholder="{{ entry_accessory }}" id="input-accessory" class="form-control"/>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-weight">{{ entry_weight }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="weight" value="{{ weight }}" placeholder="{{ entry_weight }}" id="input-weight" class="form-control"/>
-                      <input type="hidden" name="weight_class_id" value="{{ weight_class_id }}"/>
-                    </div>
-                  </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-model">{{ entry_model }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="model" value="{{ model }}" placeholder="{{ entry_model }}" id="input-model" class="form-control"/>
+                  {% if error_model %}
+                  <div class="text-danger">{{ error_model }}</div>
+                  {% endif %}
                 </div>
-                <div class="tab-pane" id="attr-group-bag">
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-color">{{ entry_color }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="color" value="{{ color }}" placeholder="{{ entry_color }}" id="input-color" class="form-control"/>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-hardware">{{ entry_hardware }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="hardware" value="{{ hardware }}" placeholder="{{ entry_hardware }}" id="input-hardware" class="form-control"/>
-                    </div>
-                  </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-material">{{ entry_material }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="material" value="{{ material }}" placeholder="{{ entry_material }}" id="input-material" class="form-control"/>
                 </div>
-                <div class="tab-pane" id="attr-group-watch">
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-movement">{{ entry_movement }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="movement" value="{{ movement }}" placeholder="{{ entry_movement }}" id="input-movement" class="form-control"/>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-bezel">{{ entry_bezel }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="bezel" value="{{ bezel }}" placeholder="{{ entry_bezel }}" id="input-bezel" class="form-control"/>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-band">{{ entry_band }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="band" value="{{ band }}" placeholder="{{ entry_band }}" id="input-band" class="form-control"/>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-waterproof">{{ entry_waterproof }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="waterproof" value="{{ waterproof }}" placeholder="{{ entry_waterproof }}" id="input-waterproof" class="form-control"/>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="col-md-2 control-label" for="input-feature">{{ entry_feature }}</label>
-                    <div class="col-md-6">
-                      <input type="text" name="feature" value="{{ feature }}" placeholder="{{ entry_feature }}" id="input-feature" class="form-control"/>
-                    </div>
-                  </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-size">{{ entry_size }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="size" value="{{ size }}" placeholder="{{ entry_size }}" id="input-size" class="form-control"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-specification">{{ entry_specification }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="specification" value="{{ specification }}" placeholder="{{ entry_specification }}" id="input-specification" class="form-control"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-accessory">{{ entry_accessory }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="accessory" value="{{ accessory }}" placeholder="{{ entry_accessory }}" id="input-accessory" class="form-control"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-weight">{{ entry_weight }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="weight" value="{{ weight }}" placeholder="{{ entry_weight }}" id="input-weight" class="form-control"/>
+                  <input type="hidden" name="weight_class_id" value="{{ weight_class_id }}"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-color">{{ entry_color }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="color" value="{{ color }}" placeholder="{{ entry_color }}" id="input-color" class="form-control"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-hardware">{{ entry_hardware }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="hardware" value="{{ hardware }}" placeholder="{{ entry_hardware }}" id="input-hardware" class="form-control"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-movement">{{ entry_movement }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="movement" value="{{ movement }}" placeholder="{{ entry_movement }}" id="input-movement" class="form-control"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-bezel">{{ entry_bezel }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="bezel" value="{{ bezel }}" placeholder="{{ entry_bezel }}" id="input-bezel" class="form-control"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-band">{{ entry_band }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="band" value="{{ band }}" placeholder="{{ entry_band }}" id="input-band" class="form-control"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-waterproof">{{ entry_waterproof }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="waterproof" value="{{ waterproof }}" placeholder="{{ entry_waterproof }}" id="input-waterproof" class="form-control"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-md-2 control-label" for="input-feature">{{ entry_feature }}</label>
+                <div class="col-md-6">
+                  <input type="text" name="feature" value="{{ feature }}" placeholder="{{ entry_feature }}" id="input-feature" class="form-control"/>
                 </div>
               </div>
             </div>

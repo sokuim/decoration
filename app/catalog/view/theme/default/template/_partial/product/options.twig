@@ -15,7 +15,7 @@
 </div>
 {% endif %}
 {% if option.type == 'radio' %}
-<div class="form-group{% if option.required %} required {% endif %}">
+<div class="form-group option-radio{% if option.required %} required {% endif %}">
   <label class="control-label">{{ option.name }}</label>
   <div id="input-option{{ option.product_option_id }}"> {% for option_value in option.product_option_value %}
     <label class="radio">

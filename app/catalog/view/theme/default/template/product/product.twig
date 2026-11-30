@@ -19,7 +19,7 @@
             <div class="swiper-container thumbs-swiper">
               <div class="swiper-wrapper">
                 {% for image in images %}
-                <div class="swiper-slide image-additional"><a class="thumbnail elevatezoom-gallery" rel="group" data-image="{{ image.preview }}" data-zoom-image="{{ image.popup }}" href="{{ image.popup }}" title="{{ heading_title }}"> <img src="{{ image.thumb }}" width="{{ image.thumb_width }}" height="{{ image.thumb_height }}" title="{{ heading_title }}" alt="{{ heading_title }}" loading="lazy" decoding="async" /></a></div>
+                <div class="swiper-slide image-additional"><a class="thumbnail elevatezoom-gallery{% if loop.first %} active{% endif %}" rel="group" data-image="{{ image.preview }}" data-zoom-image="{{ image.popup }}" href="{{ image.popup }}" title="{{ heading_title }}"> <img src="{{ image.thumb }}" width="{{ image.thumb_width }}" height="{{ image.thumb_height }}" title="{{ heading_title }}" alt="{{ heading_title }}" loading="lazy" decoding="async" /></a></div>
                 {% endfor %}
               </div>
             </div>
@@ -28,6 +28,10 @@
         </div>
         <div class="pd-info">
           <h1 class="pd-title">{{ heading_title }}</h1>
+          {% if model %}<div class="pd-model">{{ text_model }} {{ model }}</div>{% endif %}
+          {% if minimum > 1 %}<div class="pd-minimum">{{ text_minimum }}</div>{% endif %}
+          <div class="pd-price"><span class="price-included">{{ text_tax_included }}</span>{% if not special %}<span class="now">{{ include(helper.template('_partial/product/price_value'), {formatted: price}) }}</span>{% else %}<span class="now{% if special %} is-special{% endif %}">{{ include(helper.template('_partial/product/price_value'), {formatted: special}) }}</span><span class="old">{{ include(helper.template('_partial/product/price_value'), {formatted: price}) }}</span>{% endif %}{% if points %}<span class="points">{{ text_points }} {{ points }}</span>{% endif %}</div>
+          <div class="pd-free-shipping">{{ text_free_shipping }}</div>
           {% if review_status %}
           <div class="pd-rating">
             <span class="pd-stars">
@@ -38,16 +42,6 @@
             <a class="pd-review-count" href="javascript:void(0);"><i class="fa fa-comment"></i> {{ reviews }}</a>
           </div>
           {% endif %}
-          <div class="pd-price"><span class="price-included">{{ text_tax_included }}</span>{% if not special %}<span class="now">{{ include(helper.template('_partial/product/price_value'), {formatted: price}) }}</span>{% else %}<span class="now{% if special %} is-special{% endif %}">{{ include(helper.template('_partial/product/price_value'), {formatted: special}) }}</span><span class="old">{{ include(helper.template('_partial/product/price_value'), {formatted: price}) }}</span>{% endif %}{% if points %}<span class="points">{{ text_points }} {{ points }}</span>{% endif %}</div>
-          <ul class="list-unstyled pd-attrs">
-            {% if manufacturer %}
-            <li><span class="pd-attr-label">{{ text_manufacturer }}</span><span class="pd-attr-value"><a href="{{ manufacturers }}">{{ manufacturer }}</a></span></li>
-            {% endif %}
-            {% if reward %}
-            <li><span class="pd-attr-label">{{ text_reward }}</span><span class="pd-attr-value">{{ reward }}</span></li>
-            {% endif %}
-            <li><span class="pd-attr-label">{{ text_stock }}</span><span class="pd-attr-value">{{ stock }}</span></li>
-          </ul>
           {% if price %}
           <ul class="tax-discounts-box">
             {% if tax %}
@@ -71,22 +65,12 @@
                 <input type="hidden" name="product_id" value="{{ product_id }}" />
               </div>
             </div>
-            {% if price %}
-            <div class="pd-total-row" id="pd-total-row" data-unit-price="{{ price_value }}" data-currency-value="{{ currency_value }}" data-decimal-place="{{ currency_decimal_place }}" data-symbol-left="{{ currency_symbol_left }}" data-symbol-right="{{ currency_symbol_right }}" data-thousand="{{ thousand_point }}" data-decimal="{{ decimal_point }}">
-              <span class="pd-label">{{ text_total_label }}</span>
-              <span class="pd-total-value" id="pd-total-value">{% if special %}{{ special }}{% else %}{{ price }}{% endif %}</span>
-            </div>
-            {% endif %}
             <button type="button" id="button-cart" data-loading-text="{{ text_loading }}" class="btn btn-primary pd-cart-btn">{{ button_cart }}</button>
-            {% if minimum > 1 %}
-            <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_minimum }}</div>
-            {% endif %}
           </div>
           <div class="pd-links">
             <a href="javascript:void(0);" onclick="wishlist.add('{{ product_id }}');"><i class="fa fa-heart"></i> {{ button_wishlist }}</a>
             <a href="javascript:void(0);" onclick="compare.add('{{ product_id }}');"><i class="fa fa-exchange"></i> {{ button_compare }}</a>
           </div>
-            {{ include(helper.template('_partial/share'), {share_url: share}) }}
         </div>
       </div>
       <ul class="nav nav-tabs">
@@ -210,9 +194,8 @@
 </div>
 <script type="text/javascript"><!--
   jQuery(document).ready(function($) {
-    // 数量校验（整数、最小值、库存上限）与合计联动
+    // 数量校验（整数、最小值、库存上限）
     var qtyInput = $('#input-quantity');
-    var $totalRow = $('#pd-total-row');
 
     if (qtyInput.length) {
       var qtyMinimum = parseInt(qtyInput.attr('data-minimum'), 10) || 1;
@@ -234,25 +217,6 @@
         return quantity;
       };
 
-      var updateTotal = function() {
-        if (!$totalRow.length) {
-          return;
-        }
-
-        var unitPrice = parseFloat($totalRow.attr('data-unit-price')) || 0;
-        var currencyValue = parseFloat($totalRow.attr('data-currency-value')) || 1;
-        var decimalPlace = parseInt($totalRow.attr('data-decimal-place'), 10) || 0;
-        var symbolLeft = $totalRow.attr('data-symbol-left') || '';
-        var symbolRight = $totalRow.attr('data-symbol-right') || '';
-        var thousandPoint = $totalRow.attr('data-thousand') || ',';
-        var decimalPoint = $totalRow.attr('data-decimal') || '.';
-        var parts = (unitPrice * currencyValue * normalizeQuantity()).toFixed(decimalPlace).split('.');
-
-        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thousandPoint);
-
-        $('#pd-total-value').text(symbolLeft + parts.join(decimalPoint) + symbolRight);
-      };
-
       // 只允许输入数字
       qtyInput.on('input', function() {
         this.value = this.value.replace(/[^\d]/g, '');
@@ -261,7 +225,6 @@
       // 失焦或值变化时纠正到合法范围
       qtyInput.on('blur change', function() {
         normalizeQuantity();
-        updateTotal();
       });
 
       // 步进按钮
@@ -270,17 +233,14 @@
 
         qtyInput.val(normalizeQuantity() + ($(this).hasClass('quantity-up') ? 1 : -1));
         normalizeQuantity();
-        updateTotal();
       });
 
       // 加购前再次纠正数量
       $('#button-cart').on('click', function() {
         normalizeQuantity();
-        updateTotal();
       });
 
       normalizeQuantity();
-      updateTotal();
     }
 
     $('#button-cart').productInfoToCart({
@@ -294,12 +254,17 @@
     });
 
     if ($(window).width() >= 768) {
+      // 放大结果区域与图片同高；拾取区（镜头）保持原来的 198px
+      var zoomImageWidth = $('#elevate-zoom').width();
+      var zoomImageHeight = $('#elevate-zoom').height();
+
       $('#elevate-zoom').elevateZoom({
         lensShape: 'basic',
-        lensSize: 150,
+        lensSize: 198,
+        responsive: false,
         zoomWindowOffetx: 10,
-        zoomWindowWidth: 450,
-        zoomWindowHeight: 450,
+        zoomWindowWidth: Math.round(zoomImageWidth),
+        zoomWindowHeight: Math.round(zoomImageHeight),
         borderSize: 1,
         borderColour: '#eaeaea',
         gallery: 'product-thumbnail-gallery',
@@ -338,7 +303,7 @@
       };
 
       new Swiper('#product-thumbnail-gallery .thumbs-swiper', {
-        slidesPerView: 'auto',
+        slidesPerView: 5,
         spaceBetween: 8,
         watchOverflow: true,
         mousewheel: { forceToAxis: true },
@@ -361,12 +326,6 @@
           }
         }
       });
-
-      if ($(window).width() >= 768) {
-        thumbWrap.on('mouseenter', '.elevatezoom-gallery', function() {
-          $(this).trigger('click');
-        });
-      }
     }
   });
 //--></script>
