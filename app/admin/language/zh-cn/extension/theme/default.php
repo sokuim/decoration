@@ -23,6 +23,7 @@ $_['text_image']                       = '图片';
 $_['entry_directory']                  = '模板目录';
 $_['entry_status']                     = '状态';
 $_['entry_product_limit']              = '每页显示商品个数';
+$_['entry_category_limit']             = '商品分类页每页显示商品个数';
 $_['entry_article_limit']              = '每页显示文章个数';
 $_['entry_product_description_length'] = '商品列表描述长度';
 $_['entry_image_category']             = '分类图片尺寸 (宽 x 高)';
@@ -42,6 +43,7 @@ $_['entry_height']                     = '高';
 // Help
 $_['help_directory']                   = '此选项用于旧模板兼容新模板系统使用此页面配置的各种图片尺寸';
 $_['help_product_limit']               = '设置列表页（商品、分类等）显示商品个数。';
+$_['help_category_limit']              = '设置商品分类页（按分类浏览）显示商品个数。';
 $_['help_article_limit']               = '设置文章列表页显示文章个数。';
 $_['help_product_description_length']  = '设置商品列表页（分类、特价商品列表页等）列表显示模式下，商品文字描述长度。';
 

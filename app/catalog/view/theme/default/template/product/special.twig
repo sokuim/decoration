@@ -4,16 +4,9 @@
   <h1 class="page-title">{{ heading_title }}</h1>
   {{ content_top }}
   {% if products %}
-  <div class="sortbar">
-    <div class="tabs">
-      {% for sort_item in sorts %}
-      <a class="chip {% if sort_item.value == sort ~ '-' ~ order %}on{% endif %}" href="{{ sort_item.href }}">{{ sort_item.text }}</a>
-      {% endfor %}
-    </div>
-  </div>
-  <div class="list-grid">
+  <div class="list-grid product-card-grid">
     {% for product in products %}
-    {{ include(helper.template('_partial/product/product_single')) }}
+    {{ include(helper.template('_partial/product/product_single'), {show_rating: false, show_cart: false, show_description: false, show_compare: false, wishlist_state: true, name_tag: 'h2', card_link: true}) }}
     {% endfor %}
   </div>
   <div class="pagination-wrap">{{ pagination }}</div>
@@ -26,4 +19,24 @@
   {% endif %}
   {{ content_bottom }}
 </div>
+<script type="text/javascript"><!--
+jQuery(document).ready(function($) {
+  // 收藏/取消收藏切换
+  $('#product-special .list-grid').on('click', '.wishlist-toggle', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    var $btn = $(this);
+    var product_id = $btn.attr('data-product-id');
+
+    if ($btn.hasClass('is-active')) {
+      wishlist.remove(product_id, false);
+      $btn.removeClass('is-active').find('i').removeClass('fa-heart').addClass('fa-heart-o');
+    } else {
+      wishlist.add(product_id, false);
+      $btn.addClass('is-active').find('i').removeClass('fa-heart-o').addClass('fa-heart');
+    }
+  });
+});
+--></script>
 {{ footer }}

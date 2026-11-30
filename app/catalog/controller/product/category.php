@@ -36,7 +36,12 @@ class ControllerProductCategory extends Controller {
 		if (isset($this->request->get['limit'])) {
 			$limit = (int)$this->request->get['limit'];
 		} else {
-			$limit = $this->config->get('theme_' . $this->config->get('config_theme') . '_product_limit');
+			// 商品分类页使用独立配置，未设置时回退到通用商品个数
+			$limit = (int)$this->config->get('theme_' . $this->config->get('config_theme') . '_category_limit');
+
+			if ($limit < 1) {
+				$limit = $this->config->get('theme_' . $this->config->get('config_theme') . '_product_limit');
+			}
 		}
 
 		$data['breadcrumbs'] = array();
@@ -222,9 +227,26 @@ class ControllerProductCategory extends Controller {
 
 			$results = $this->model_catalog_product->getProducts($filter_data);
 
+			// 已登录读取收藏商品；游客读取会话中的收藏，用于区分实心/空心
+			$wishlist_ids = array();
+
+			if ($this->customer->isLogged()) {
+				$this->load->model('account/wishlist');
+
+				foreach ($this->model_account_wishlist->getWishlist() as $wishlist) {
+					$wishlist_ids[] = (int)$wishlist['product_id'];
+				}
+			} elseif (isset($this->session->data['wishlist']) && is_array($this->session->data['wishlist'])) {
+				$wishlist_ids = array_map('intval', $this->session->data['wishlist']);
+			}
+
 			foreach ($results as $result) {
 				$href = $this->url->link('product/product', 'path=' . $this->request->get['path'] . '&product_id=' . $result['product_id'] . $url);
-				$data['products'][] = $this->model_catalog_product->handleSingleProduct($result, $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_height'), $href);
+				$product = $this->model_catalog_product->handleSingleProduct($result, $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_product_height'), $href);
+
+				$product['in_wishlist'] = in_array((int)$result['product_id'], $wishlist_ids, true);
+
+				$data['products'][] = $product;
 			}
 
 			$category_url = $this->url->link('product/category', 'path=' . $this->request->get['path'] . ($page > 1 ? '&page=' . $page : ''));
