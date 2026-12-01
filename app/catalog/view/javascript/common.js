@@ -176,7 +176,7 @@ var cart = {
         }
 
         if (json['success']) {
-          showAlert('cart', json['success']);
+          showAlert('cart', json['success'], json['modal']);
           cart_ajax_load_html();
         }
       }
@@ -461,15 +461,34 @@ $(document).on('click', '.agree', function(e) {
         data: $(settings.data.join(',')),
         dataType: 'json',
         success: function(json) {
-          $('.alert-dismissible, .text-danger').remove();
+          $('.alert-dismissible, .text-danger, .option-tooltip').remove();
           $('.form-group').removeClass('has-error');
 
           if (json['error']) {
             if (json['error']['option']) {
               for (i in json['error']['option']) {
                 var element = $('#input-option' + i.replace('_', '-'));
+                var optionGroup = element.closest('.option-radio');
 
-                if (element.parent().hasClass('input-group')) {
+                if (optionGroup.length) {
+                  // 单选属性：在选项组上方显示深色气泡提示（对齐第一个选项）
+                  var tooltip = $('<div class="option-tooltip">' + json['error']['option'][i] + '</div>');
+                  var firstRadio = optionGroup.find('.radio').first();
+
+                  optionGroup.append(tooltip);
+
+                  if (firstRadio.length) {
+                    var groupRect = optionGroup[0].getBoundingClientRect();
+                    var radioRect = firstRadio[0].getBoundingClientRect();
+
+                    tooltip.css('left', (radioRect.left - groupRect.left + radioRect.width / 2) + 'px');
+                  }
+
+                  // 提示 3 秒后自动淡出并移除
+                  tooltip.delay(3000).fadeOut(200, function() {
+                    $(this).remove();
+                  });
+                } else if (element.parent().hasClass('input-group')) {
                   element.parent().after('<div class="text-danger">' + json['error']['option'][i] + '</div>');
                 } else {
                   element.after('<div class="text-danger">' + json['error']['option'][i] + '</div>');
@@ -481,7 +500,7 @@ $(document).on('click', '.agree', function(e) {
           }
 
           if (json['success']) {
-            showAlert('cart', json['success']);
+            showAlert('cart', json['success'], json['modal']);
             cart_ajax_load_html();
           }
         },

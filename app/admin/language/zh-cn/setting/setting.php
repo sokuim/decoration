@@ -83,6 +83,7 @@ $_['entry_copyright_text']           = '版权信息';
 $_['entry_privacy_policy_url']       = '隐私政策链接';
 $_['entry_shipping_info']            = '发货与送达';
 $_['entry_return_info']              = '返品・交換';
+$_['entry_delivery_notice']          = '配送提示（商品详情页）';
 $_['entry_analytics_status']         = '流量统计开关';
 $_['entry_location']                 = '店铺地址';
 $_['entry_country']                  = '国家归属';
@@ -206,6 +207,7 @@ $_['entry_seo_special_list_keywords'] = '特价商品列表页关键词';
 
 // Help
 $_['help_geocode']                   = '请手动输入您商店的地理位置。';
+$_['help_delivery_notice']           = '每行填写一条配送提示，前台自动在每项前添加「※」，配置几条就显示几条。';
 $_['help_open']                      = '请填写您商店的营业时间。';
 $_['help_comment']                   = '输入您想显示在网页上让用户了解的内容，如：商店不接受支票。';
 $_['help_location']                  = '输入您实体店铺的单个或多个地址。';

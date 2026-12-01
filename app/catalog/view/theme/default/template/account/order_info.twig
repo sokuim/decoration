@@ -106,6 +106,53 @@
             </tfoot>
         </table>
       </div>
+      {% if can_review %}
+      <div class="order-review-section">
+        <h3 class="order-review-title">{{ text_write }}</h3>
+        <form id="form-order-review" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-order-review-product">{{ entry_review_product }}</label>
+            <div class="col-sm-10">
+              <select name="order_product_id" id="input-order-review-product" class="form-control">
+                {% for review_product in review_products %}
+                <option value="{{ review_product.order_product_id }}" data-product-id="{{ review_product.product_id }}">{{ review_product.name }}{% if review_product.options %}（{{ review_product.options }}）{% endif %}</option>
+                {% endfor %}
+              </select>
+              <input type="hidden" name="order_id" value="{{ order_id }}" />
+            </div>
+          </div>
+          <div class="form-group required">
+            <label class="col-sm-2 control-label" for="input-order-review-name">{{ entry_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="name" value="{{ review_name }}" id="input-order-review-name" class="form-control" />
+            </div>
+          </div>
+          <div class="form-group required">
+            <label class="col-sm-2 control-label" for="input-order-review-text">{{ entry_review }}</label>
+            <div class="col-sm-10">
+              <textarea name="text" rows="5" id="input-order-review-text" class="form-control"></textarea>
+              <div class="help-block">{{ text_note }}</div>
+            </div>
+          </div>
+          <div class="form-group required">
+            <label class="col-sm-2 control-label">{{ entry_rating }}</label>
+            <div class="col-sm-10 order-review-rating">
+              {{ entry_bad }}
+              {% for rating in 1..5 %}
+              <input type="radio" name="rating" value="{{ rating }}" />
+              {% endfor %}
+              {{ entry_good }}
+            </div>
+          </div>
+          {{ captcha }}
+          <div class="form-group">
+            <div class="col-sm-10 col-sm-offset-2">
+              <button type="button" id="button-order-review" class="btn btn-primary">{{ button_submit }}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      {% endif %}
       {% if comment %}
       <table class="table table-bordered table-hover">
         <thead>
@@ -150,4 +197,52 @@
       {{ content_bottom }}</div>
     {{ column_right }}</div>
 </div>
+<script type="text/javascript"><!--
+jQuery(document).ready(function($) {
+  var $reviewForm = $('#form-order-review');
+
+  if (!$reviewForm.length) {
+    return;
+  }
+
+  $('#button-order-review').on('click', function() {
+    var $button = $(this);
+    var product_id = $('#input-order-review-product').find('option:selected').attr('data-product-id');
+
+    $.ajax({
+      url: 'index.php?route=product/product/write&product_id=' + product_id,
+      type: 'post',
+      data: $reviewForm.serialize(),
+      dataType: 'json',
+      beforeSend: function() {
+        $button.button('loading');
+      },
+      complete: function() {
+        $button.button('reset');
+      },
+      success: function(json) {
+        $('.alert-dismissible').remove();
+
+        if (json['error']) {
+          layer.msg(json['error']);
+        }
+
+        if (json['success']) {
+          layer.msg(json['success']);
+
+          $reviewForm.find('textarea[name=\'text\']').val('');
+          $reviewForm.find('input[name=\'rating\']:checked').prop('checked', false);
+
+          // 刷新验证码
+          var $captcha = $reviewForm.find('img[src*="extension/captcha/basic/captcha"]');
+
+          if ($captcha.length) {
+            $captcha.attr('src', 'index.php?route=extension/captcha/basic/captcha&t=' + new Date().getTime());
+          }
+        }
+      }
+    });
+  });
+});
+//--></script>
 {{ footer }}

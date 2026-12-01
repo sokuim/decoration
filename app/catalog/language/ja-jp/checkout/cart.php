@@ -32,6 +32,12 @@ $_['text_payment_description'] = '%sを %d %s毎に %d 回のお支払い';
 
 $_['text_payment_cancel']      = '%s 毎に %d %s(s) キャンセルするまで';
 
+// 加购成功弹窗
+$_['text_added_to_cart']       = 'カートに商品を追加しました。';
+$_['text_unit_price']          = '単価';
+$_['button_modal_continue']    = 'お買い物を続ける';
+$_['button_proceed_to_order']  = 'カートから注文へ進む';
+
 // Column
 $_['column_image']             = 'イメージ';
 $_['column_name']              = '品名';

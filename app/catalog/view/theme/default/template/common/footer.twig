@@ -62,7 +62,7 @@
   var redirectButtonText = '';
   var redirectButtonLocation = '';
 
-  var showAlert = function(type, content) {
+  var showAlert = function(type, content, product) {
     if (type == 'cart') {
       redirectButtonText = '{{ button_checkout }}';
       redirectButtonLocation = '{{ helper.url.link("checkout/cart") }}';
@@ -74,6 +74,13 @@
       redirectButtonLocation = '{{ helper.url.link("product/compare") }}';
     }
 
+    // 加购成功：使用商品信息弹窗
+    if (type == 'cart' && product && product.name) {
+      showCartModal(product);
+
+      return;
+    }
+
     layer.open({
       title: '{{ text_layer_popup_title }}',
       skin: 'layer-alert',
@@ -83,6 +90,66 @@
       yes: function() {
         location = redirectButtonLocation;
       }
+    });
+  }
+
+  var showCartModal = function(product) {
+    $('#cart-modal').remove();
+
+    var $modal = $(
+      '<div class="cart-modal" id="cart-modal">' +
+        '<div class="cart-modal-overlay"></div>' +
+        '<div class="cart-modal-dialog" role="dialog" aria-modal="true">' +
+          '<button type="button" class="cart-modal-close" aria-label="閉じる">&times;</button>' +
+          '<div class="cart-modal-message"></div>' +
+          '<div class="cart-modal-body">' +
+            '<div class="cart-modal-thumb"><img alt="" /></div>' +
+            '<div class="cart-modal-info">' +
+              '<div class="cart-modal-brand"></div>' +
+              '<div class="cart-modal-name"></div>' +
+              '<ul class="cart-modal-options"></ul>' +
+              '<ul class="cart-modal-meta">' +
+                '<li class="cart-modal-unit"></li>' +
+                '<li class="cart-modal-qty"></li>' +
+                '<li class="cart-modal-total"></li>' +
+              '</ul>' +
+              '<div class="cart-modal-actions">' +
+                '<button type="button" class="cart-modal-continue"></button>' +
+                '<a class="cart-modal-checkout" href="#"></a>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+
+    $modal.find('.cart-modal-message').text(product.message);
+    $modal.find('.cart-modal-thumb img').attr('src', product.image).attr('alt', product.name);
+    $modal.find('.cart-modal-brand').text(product.brand);
+    $modal.find('.cart-modal-name').text(product.name);
+
+    var $options = $modal.find('.cart-modal-options');
+
+    if (product.options && product.options.length) {
+      for (var i = 0; i < product.options.length; i++) {
+        $options.append($('<li>').text(product.options[i].name + ': ' + product.options[i].value));
+      }
+    } else {
+      $options.remove();
+    }
+
+    $modal.find('.cart-modal-unit').text(product.unit_price_label + ' ' + product.tax_included + ' ' + product.unit_price);
+    $modal.find('.cart-modal-qty').text(product.quantity_label + ' ' + product.quantity);
+    $modal.find('.cart-modal-total').text(product.total_label + ' ' + product.tax_included + ' ' + product.total);
+    $modal.find('.cart-modal-continue').text(product.continue_text);
+    $modal.find('.cart-modal-checkout').attr('href', redirectButtonLocation).html('<i class="fa fa-shopping-cart" aria-hidden="true"></i>' + product.checkout_text);
+
+    $('body').append($modal);
+
+    $modal.on('click', '.cart-modal-close, .cart-modal-continue, .cart-modal-overlay', function(e) {
+      e.preventDefault();
+
+      $modal.remove();
     });
   }
 </script>

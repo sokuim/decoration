@@ -19,6 +19,7 @@ $_['text_success']          = 'ご注文番号 %s から商品をカートに追
 $_['text_empty']            = '注文履歴はありません!';
 $_['text_items']            = '商品数';
 $_['text_error']            = 'ご注文情報が見つかりませんでした!';
+$_['entry_review_product']  = '対象商品';
 
 // Column
 $_['column_image']          = 'イメージ';

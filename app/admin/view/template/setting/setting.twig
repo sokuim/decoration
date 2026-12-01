@@ -579,6 +579,12 @@ function addDrawerMenu() {
                 </div>
               </div>
               <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-delivery-notice"><span data-toggle="tooltip" title="{{ help_delivery_notice }}">{{ entry_delivery_notice }}</span></label>
+                <div class="col-sm-10">
+                  <textarea name="config_delivery_notice" rows="5" placeholder="{{ entry_delivery_notice }}" id="input-delivery-notice" class="form-control">{{ config_delivery_notice }}</textarea>
+                </div>
+              </div>
+              <div class="form-group">
                 <label class="col-sm-2 control-label" for="input-analytics-status">{{ entry_analytics_status }}</label>
                 <div class="col-sm-10">
                   <select name="config_analytics_status" id="input-analytics-status" class="form-control">

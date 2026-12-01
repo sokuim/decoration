@@ -286,6 +286,110 @@ class ControllerCheckoutCart extends Controller {
                 unset($this->session->data['payment_methods']);
 
                 $json['total'] = $this->formatted_total_text();
+
+                // 加购成功弹窗所需商品信息
+                $this->load->model('tool/image');
+
+                $posted_option = array();
+
+                foreach ($option as $product_option_id => $value) {
+                    $value = array_values((array)$value);
+
+                    sort($value);
+
+                    $posted_option[$product_option_id] = $value;
+                }
+
+                ksort($posted_option);
+
+                $modal_product = array();
+
+                foreach ($this->cart->getProducts() as $cart_product) {
+                    $cart_option = array();
+
+                    foreach ($cart_product['option'] as $cart_option_value) {
+                        $cart_option_id = (string)$cart_option_value['product_option_value_id'];
+
+                        // 文本 / 日期等类型没有选项值 ID，使用输入内容比对
+                        if ($cart_option_id === '') {
+                            $cart_option_id = (string)$cart_option_value['value'];
+                        }
+
+                        $cart_option[$cart_option_value['product_option_id']][] = $cart_option_id;
+                    }
+
+                    foreach ($cart_option as $product_option_id => $values) {
+                        sort($values);
+
+                        $cart_option[$product_option_id] = $values;
+                    }
+
+                    ksort($cart_option);
+
+                    if ($cart_product['name'] == $product_info['name'] && $cart_option == $posted_option) {
+                        $modal_product = $cart_product;
+
+                        break;
+                    }
+                }
+
+                if ($modal_product) {
+                    $modal_name = $modal_product['name'];
+                    $modal_image = $modal_product['image'];
+                    $modal_quantity = $modal_product['quantity'];
+                    $modal_unit_price = $this->tax->calculate($modal_product['price'], $modal_product['tax_class_id'], $this->config->get('config_tax'));
+                    $modal_total = $this->tax->calculate($modal_product['total'], $modal_product['tax_class_id'], $this->config->get('config_tax'));
+                } else {
+                    $modal_name = $product_info['name'];
+                    $modal_image = $product_info['image'];
+                    $modal_quantity = $quantity;
+                    $modal_unit_price = $this->tax->calculate((float)$product_info['special'] > 0 ? $product_info['special'] : $product_info['price'], $product_info['tax_class_id'], $this->config->get('config_tax'));
+                    $modal_total = $modal_unit_price * $quantity;
+                }
+
+                // 弹窗中显示所选选项（同一选项的多个值合并展示）
+                $modal_options = array();
+
+                if ($modal_product) {
+                    $option_groups = array();
+
+                    foreach ($modal_product['option'] as $cart_option_value) {
+                        $product_option_id = $cart_option_value['product_option_id'];
+
+                        if (!isset($option_groups[$product_option_id])) {
+                            $option_groups[$product_option_id] = array(
+                                'name'   => $cart_option_value['name'],
+                                'values' => array()
+                            );
+                        }
+
+                        $option_groups[$product_option_id]['values'][] = $cart_option_value['value'];
+                    }
+
+                    foreach ($option_groups as $option_group) {
+                        $modal_options[] = array(
+                            'name'  => html_entity_decode($option_group['name'], ENT_QUOTES, 'UTF-8'),
+                            'value' => html_entity_decode(implode(' / ', $option_group['values']), ENT_QUOTES, 'UTF-8')
+                        );
+                    }
+                }
+
+                $json['modal'] = array(
+                    'message'          => t('text_added_to_cart'),
+                    'brand'            => $product_info['manufacturer'] ? html_entity_decode($product_info['manufacturer'], ENT_QUOTES, 'UTF-8') : '',
+                    'name'             => html_entity_decode($modal_name, ENT_QUOTES, 'UTF-8'),
+                    'options'          => $modal_options,
+                    'image'            => $this->model_tool_image->resize($modal_image, 300, 300),
+                    'unit_price_label' => t('text_unit_price'),
+                    'quantity_label'   => t('column_quantity'),
+                    'total_label'      => t('text_total'),
+                    'tax_included'     => t('text_tax_included'),
+                    'unit_price'       => $this->currency->format($modal_unit_price, $this->session->data['currency']),
+                    'quantity'         => (int)$modal_quantity,
+                    'total'            => $this->currency->format($modal_total, $this->session->data['currency']),
+                    'continue_text'    => t('button_modal_continue'),
+                    'checkout_text'    => t('button_proceed_to_order')
+                );
             } else {
                 $json['redirect'] = str_replace('&amp;', '&', $this->url->link('product/product', 'product_id=' . $this->request->post['product_id']));
             }

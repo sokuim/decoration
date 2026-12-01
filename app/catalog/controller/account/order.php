@@ -222,6 +222,38 @@ class ControllerAccountOrder extends Controller {
 					'reorder'  => $reorder,
 					'return'   => $this->url->link('account/return/add', 'order_id=' . $order_info['order_id'] . '&product_id=' . $product['product_id'])
 				);
+
+				if ($product_info) {
+					$review_option_text = array();
+
+					foreach ($option_data as $option_item) {
+						$review_option_text[] = $option_item['name'] . '：' . $option_item['value'];
+					}
+
+					$data['review_products'][] = array(
+						'order_product_id' => $product['order_product_id'],
+						'product_id'       => $product['product_id'],
+						'name'             => $product['name'],
+						'options'          => implode('、', $review_option_text)
+					);
+				}
+			}
+
+			// 商品评论：仅已完成订单可提交
+			$this->load->language('product/product');
+
+			$data['can_review'] = $this->config->get('config_review_status') && in_array($order_info['order_status_id'], (array)$this->config->get('config_complete_status'));
+
+			$data['review_name'] = trim($this->customer->getFirstName() . ' ' . $this->customer->getLastName());
+
+			if ($data['can_review'] && isset($data['review_products']) && $data['review_products']) {
+				if ($this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('review', (array)$this->config->get('config_captcha_page'))) {
+					$data['captcha'] = $this->load->controller('extension/captcha/' . $this->config->get('config_captcha'));
+				} else {
+					$data['captcha'] = '';
+				}
+			} else {
+				$data['can_review'] = false;
 			}
 
 			// Voucher

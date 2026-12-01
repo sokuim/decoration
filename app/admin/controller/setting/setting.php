@@ -364,6 +364,12 @@ class ControllerSettingSetting extends Controller {
 			$data['config_return_info'] = $this->config->get('config_return_info');
 		}
 
+		if (isset($this->request->post['config_delivery_notice'])) {
+			$data['config_delivery_notice'] = $this->request->post['config_delivery_notice'];
+		} else {
+			$data['config_delivery_notice'] = $this->config->get('config_delivery_notice');
+		}
+
 		if (isset($this->request->post['config_analytics_status'])) {
 			$data['config_analytics_status'] = $this->request->post['config_analytics_status'];
 		} else {

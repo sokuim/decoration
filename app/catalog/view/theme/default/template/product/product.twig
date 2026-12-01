@@ -1,5 +1,6 @@
 {{ header }}
-<div id="product-product" class="wrap">
+<div id="product-product">
+  <div class="container-inner">
   {{ include(helper.template('_partial/breadcrumb')) }}
   {{ content_top }}
   <div class="pd">
@@ -32,6 +33,37 @@
           {% if minimum > 1 %}<div class="pd-minimum">{{ text_minimum }}</div>{% endif %}
           <div class="pd-price"><span class="price-included">{{ text_tax_included }}</span>{% if not special %}<span class="now">{{ include(helper.template('_partial/product/price_value'), {formatted: price}) }}</span>{% else %}<span class="now{% if special %} is-special{% endif %}">{{ include(helper.template('_partial/product/price_value'), {formatted: special}) }}</span><span class="old">{{ include(helper.template('_partial/product/price_value'), {formatted: price}) }}</span>{% endif %}{% if points %}<span class="points">{{ text_points }} {{ points }}</span>{% endif %}</div>
           <div class="pd-free-shipping">{{ text_free_shipping }}</div>
+          <div id="product">
+            {% include(helper.template('_partial/product/options')) %}
+            <div class="pd-qty-row">
+              <span class="pd-label">{{ text_qty_label }}</span>
+              <div class="quantity-input-wrapper">
+                <a href="#" class="quantity-down">-</a>
+                <input type="text" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" class="form-control" data-minimum="{{ minimum }}" data-maximum="{{ maximum }}" inputmode="numeric" autocomplete="off" />
+                <a href="#" class="quantity-up">+</a>
+                <input type="hidden" name="product_id" value="{{ product_id }}" />
+              </div>
+              <button type="button" id="button-cart" data-loading-text="{{ text_loading }}" class="btn btn-primary pd-cart-btn"><i class="fa fa-shopping-cart" aria-hidden="true"></i>{{ button_cart }}</button>
+            </div>
+          {% if delivery_notices %}
+          <div class="pd-delivery-notice">
+            <div class="pd-delivery-notice-inner">
+              <div class="pd-delivery-notice-head">{{ text_delivery_notice_title }}</div>
+              <ul class="pd-delivery-notice-list">
+                {% for delivery_notice in delivery_notices %}
+                <li>{{ delivery_notice }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+          {% endif %}
+          <div class="pd-wishlist">
+            <button type="button" class="pd-wishlist-btn{% if in_wishlist %} is-active{% endif %}" data-product-id="{{ product_id }}" aria-pressed="{{ in_wishlist ? 'true' : 'false' }}">
+              <i class="fa {% if in_wishlist %}fa-heart{% else %}fa-heart-o{% endif %}" aria-hidden="true"></i>
+              <span>{% if in_wishlist %}{{ text_wishlist_added }}{% else %}{{ text_wishlist_add }}{% endif %}</span>
+            </button>
+            <div class="pd-wishlist-tip" hidden>{{ text_wishlist_added_tip }}</div>
+          </div>
           {% if review_status %}
           <div class="pd-rating">
             <span class="pd-stars">
@@ -54,33 +86,26 @@
             {% endif %}
           </ul>
           {% endif %}
-          <div id="product">
-            {% include(helper.template('_partial/product/options')) %}
-            <div class="pd-qty-row">
-              <span class="pd-label">{{ text_qty_label }}</span>
-              <div class="quantity-input-wrapper">
-                <a href="#" class="quantity-down">-</a>
-                <input type="text" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" class="form-control" data-minimum="{{ minimum }}" data-maximum="{{ maximum }}" inputmode="numeric" autocomplete="off" />
-                <a href="#" class="quantity-up">+</a>
-                <input type="hidden" name="product_id" value="{{ product_id }}" />
-              </div>
-            </div>
-            <button type="button" id="button-cart" data-loading-text="{{ text_loading }}" class="btn btn-primary pd-cart-btn">{{ button_cart }}</button>
           </div>
           <div class="pd-links">
-            <a href="javascript:void(0);" onclick="wishlist.add('{{ product_id }}');"><i class="fa fa-heart"></i> {{ button_wishlist }}</a>
             <a href="javascript:void(0);" onclick="compare.add('{{ product_id }}');"><i class="fa fa-exchange"></i> {{ button_compare }}</a>
           </div>
         </div>
       </div>
+  </div>
+  <div class="pd-tabs">
+    <div class="container-inner">
       <ul class="nav nav-tabs">
         <li class="active"><a href="#tab-description" data-toggle="tab">{{ tab_description }}</a></li>
         {% if review_status %}
         <li><a href="#tab-review" data-toggle="tab">{{ tab_review }}</a></li>
         {% endif %}
       </ul>
+    </div>
+  </div>
       <div class="tab-content">
         <div class="tab-pane active" id="tab-description">
+          <div class="container-inner">
           {% if model or color or material or accessory or movement or bezel or band or waterproof or feature or hardware or size or weight_value or specification or tags or attribute_groups or shipping_info or return_info %}
           <div class="pd-panel pd-spec-panel">
             {% if model or color or material or accessory or movement or bezel or band or waterproof or feature or hardware or size or weight_value or specification or tags or shipping_info or return_info %}
@@ -156,16 +181,41 @@
             <div class="pd-description">{{ description }}</div>
           </div>
           {% endif %}
+          </div>
         </div>
         {% if review_status %}
         <div class="tab-pane" id="tab-review">
-          <form class="form-horizontal" id="form-review">
+          <div class="container-inner">
+            <div class="review-summary">
+              <div class="review-summary-left">
+                <div class="review-summary-main">
+                  <i class="fa fa-commenting-o" aria-hidden="true"></i>
+                  <span class="review-summary-title">{{ text_review_title }}</span>
+                  <span class="review-summary-stars">
+                    {% for i in 1..5 %}
+                    <i class="fa {% if review_average_value >= i %}fa-star{% elseif review_average_value >= i - 0.5 %}fa-star-half-o{% else %}fa-star-o{% endif %}"></i>
+                    {% endfor %}
+                  </span>
+                  <span class="review-summary-average">{{ review_average }}</span>
+                </div>
+                <div class="review-summary-total">{{ text_review_total|format(review_total) }}</div>
+              </div>
+              <div class="review-summary-bars">
+                {% for review_stat in review_stats %}
+                <div class="review-summary-row">
+                  <span class="review-summary-label"><i class="fa fa-star" aria-hidden="true"></i> {{ review_stat.rating }}</span>
+                  <span class="review-summary-track"><span class="review-summary-fill" style="width: {{ review_stat.percent }}%"></span></span>
+                  <span class="review-summary-count">({{ review_stat.total }})</span>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
             <div id="review"></div>
-            {{ include(helper.template('_partial/product/review_form')) }}
-          </form>
+          </div>
         </div>
         {% endif %}
       </div>
+      <div class="container-inner">
       {% if products %}
       <h3 class="widget-title"><span>{{ text_related }}</span></h3>
       <div class="row"> {% set i = 0 %}
@@ -191,6 +241,7 @@
         {% endfor %} </div>
         {% endif %}
       {{ content_bottom }}
+      </div>
 </div>
 <script type="text/javascript"><!--
   jQuery(document).ready(function($) {
@@ -327,6 +378,38 @@
         }
       });
     }
+
+    // 评论列表（评论表单已移至订单详情页）
+    var $review = $('#review');
+
+    if ($review.length) {
+      $review.load('index.php?route=product/product/review&product_id={{ product_id }}');
+    }
+
+    // 收藏切换：空心 / 实心图标 + 添加成功提示
+    $('.pd-wishlist').on('click', '.pd-wishlist-btn', function(e) {
+      e.preventDefault();
+
+      var $btn = $(this);
+      var $tip = $btn.siblings('.pd-wishlist-tip');
+      var product_id = $btn.attr('data-product-id');
+
+      if ($btn.hasClass('is-active')) {
+        wishlist.remove(product_id, false);
+        $btn.removeClass('is-active').attr('aria-pressed', 'false').find('i').removeClass('fa-heart').addClass('fa-heart-o');
+        $btn.find('span').text('{{ text_wishlist_add }}');
+      } else {
+        wishlist.add(product_id, false);
+        $btn.addClass('is-active').attr('aria-pressed', 'true').find('i').removeClass('fa-heart-o').addClass('fa-heart');
+        $btn.find('span').text('{{ text_wishlist_added }}');
+
+        $tip.prop('hidden', false);
+        clearTimeout($tip.data('timer'));
+        $tip.data('timer', setTimeout(function() {
+          $tip.prop('hidden', true);
+        }, 3000));
+      }
+    });
   });
 //--></script>
 {{ footer }}

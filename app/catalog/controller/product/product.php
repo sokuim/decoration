@@ -348,6 +348,34 @@ class ControllerProductProduct extends Controller {
 
 			$data['description'] = $description;
 
+			// 商店设置：配送提示（每行一项，前台自动添加 ※ 标记）
+			$delivery_notice = (string)$this->config->get('config_delivery_notice');
+
+			$data['delivery_notices'] = array();
+
+			foreach (preg_split('/\r\n|\r|\n/', $delivery_notice) as $delivery_notice_line) {
+				$delivery_notice_line = trim($delivery_notice_line);
+
+				if ($delivery_notice_line !== '') {
+					$data['delivery_notices'][] = htmlspecialchars($delivery_notice_line, ENT_QUOTES, 'UTF-8');
+				}
+			}
+
+			// 收藏状态：已登录读取收藏商品，游客读取会话中的收藏
+			$wishlist_ids = array();
+
+			if ($this->customer->isLogged()) {
+				$this->load->model('account/wishlist');
+
+				foreach ($this->model_account_wishlist->getWishlist() as $wishlist) {
+					$wishlist_ids[] = (int)$wishlist['product_id'];
+				}
+			} elseif (isset($this->session->data['wishlist']) && is_array($this->session->data['wishlist'])) {
+				$wishlist_ids = array_map('intval', $this->session->data['wishlist']);
+			}
+
+			$data['in_wishlist'] = in_array((int)$product_info['product_id'], $wishlist_ids, true);
+
 			// 系统设置：发货与送达 / 返品・交換（未设置时前台不显示）
 			$shipping_info = trim((string)$this->config->get('config_shipping_info'));
 			$data['shipping_info'] = $shipping_info !== '' ? nl2br(htmlspecialchars($shipping_info, ENT_QUOTES, 'UTF-8')) : '';
@@ -615,6 +643,36 @@ class ControllerProductProduct extends Controller {
 			$data['reviews'] = sprintf($this->language->get('text_reviews'), (int)$product_info['reviews']);
 			$data['rating'] = (int)$product_info['rating'];
 
+			// 评论统计（固定在评论列表上方，不随分页变化）
+			$this->load->model('catalog/review');
+
+			$review_counts = array(1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0);
+			$review_total = 0;
+			$review_rating_sum = 0;
+
+			foreach ($this->model_catalog_review->getReviewStatsByProductId($this->request->get['product_id']) as $review_stat) {
+				$review_rating = (int)$review_stat['rating'];
+
+				if ($review_rating >= 1 && $review_rating <= 5) {
+					$review_counts[$review_rating] = (int)$review_stat['total'];
+					$review_total += (int)$review_stat['total'];
+					$review_rating_sum += $review_rating * (int)$review_stat['total'];
+				}
+			}
+
+			$data['review_total'] = $review_total;
+			$data['review_average_value'] = $review_total ? round($review_rating_sum / $review_total, 1) : 0;
+			$data['review_average'] = number_format($data['review_average_value'], 1);
+			$data['review_stats'] = array();
+
+			for ($review_rating = 5; $review_rating >= 1; $review_rating--) {
+				$data['review_stats'][] = array(
+					'rating'  => $review_rating,
+					'total'   => $review_counts[$review_rating],
+					'percent' => $review_total ? round($review_counts[$review_rating] / $review_total * 100, 1) : 0
+				);
+			}
+
 			// Captcha
 			if ($this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('review', (array)$this->config->get('config_captcha_page'))) {
 				$data['captcha'] = $this->load->controller('extension/captcha/' . $this->config->get('config_captcha'));
@@ -794,11 +852,40 @@ class ControllerProductProduct extends Controller {
 		$results = $this->model_catalog_review->getReviewsByProductId($this->request->get['product_id'], ($page - 1) * 5, 5);
 
 		foreach ($results as $result) {
+			// 会员账号脱敏：保留首尾字符，中间用 * 代替
+			$author = html_entity_decode($result['author'], ENT_QUOTES, 'UTF-8');
+			$author_length = utf8_strlen($author);
+
+			if ($author_length > 2) {
+				$author = utf8_substr($author, 0, 1) . str_repeat('*', max(3, $author_length - 2)) . utf8_substr($author, $author_length - 1, 1);
+			} elseif ($author_length == 2) {
+				$author = utf8_substr($author, 0, 1) . '*';
+			}
+
+			// 购买时的商品选项（颜色、尺码等）
+			$review_options = array();
+
+			if (!empty($result['options'])) {
+				$decoded_options = json_decode($result['options'], true);
+
+				if (is_array($decoded_options)) {
+					foreach ($decoded_options as $review_option) {
+						if (isset($review_option['name']) && isset($review_option['value'])) {
+							$review_options[] = array(
+								'name'  => html_entity_decode((string)$review_option['name'], ENT_QUOTES, 'UTF-8'),
+								'value' => html_entity_decode((string)$review_option['value'], ENT_QUOTES, 'UTF-8')
+							);
+						}
+					}
+				}
+			}
+
 			$data['reviews'][] = array(
-				'author'     => $result['author'],
+				'author'     => $author,
 				'text'       => nl2br($result['text']),
 				'rating'     => (int)$result['rating'],
-				'date_added' => date($this->language->get('datetime_format'), strtotime($result['date_added']))
+				'options'    => $review_options,
+				'date_added' => date('Y.m.d', strtotime($result['date_added']))
 			);
 		}
 
@@ -845,9 +932,50 @@ class ControllerProductProduct extends Controller {
 			if (!isset($json['error'])) {
 				$this->load->model('catalog/review');
 
-				$this->model_catalog_review->addReview($this->request->get['product_id'], $this->request->post);
+				$review_data = $this->request->post;
 
-				$json['success'] = $this->language->get('text_success');
+				// 订单商品评论：校验已完成订单并记录购买选项
+				$order_id = isset($this->request->post['order_id']) ? (int)$this->request->post['order_id'] : 0;
+				$order_product_id = isset($this->request->post['order_product_id']) ? (int)$this->request->post['order_product_id'] : 0;
+
+				if ($order_id && $order_product_id) {
+					$this->load->model('account/order');
+
+					$order_info = $this->model_account_order->getOrder($order_id);
+
+					if (!$this->customer->isLogged() || !$order_info || !in_array($order_info['order_status_id'], (array)$this->config->get('config_complete_status'))) {
+						$json['error'] = $this->language->get('error_review_order');
+					} else {
+						$order_product_info = $this->model_account_order->getOrderProduct($order_id, $order_product_id);
+
+						if (!$order_product_info || (int)$order_product_info['product_id'] !== (int)$this->request->get['product_id']) {
+							$json['error'] = $this->language->get('error_review_order');
+						} else {
+							$order_options = array();
+
+							foreach ($this->model_account_order->getOrderOptions($order_id, $order_product_id) as $order_option) {
+								if ($order_option['type'] == 'file') {
+									continue;
+								}
+
+								$order_options[] = array(
+									'name'  => $order_option['name'],
+									'value' => $order_option['value']
+								);
+							}
+
+							$review_data['order_id'] = $order_id;
+							$review_data['order_product_id'] = $order_product_id;
+							$review_data['options'] = json_encode($order_options);
+						}
+					}
+				}
+
+				if (!isset($json['error'])) {
+					$this->model_catalog_review->addReview($this->request->get['product_id'], $review_data);
+
+					$json['success'] = $this->language->get('text_success');
+				}
 			}
 		}
 
