@@ -4,26 +4,33 @@
     <div id="content" class="col-sm-12">{{ content_top }}
       <div class="login-page">
         <a class="logo login-logo" href="{{ home }}"><img src="{{ transparent_logo ? transparent_logo : logo }}" alt="{{ name }}" /></a>
-        <div class="form-card login-card">
-          {% if success %}
-          <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}</div>
-          {% endif %}
-          {% if error_warning %}
-          <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}</div>
-          {% endif %}
-          <form action="{{ action }}" method="post" enctype="multipart/form-data">
-            <div class="field"><label>{{ entry_email }}</label><input type="text" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="input" /></div>
-            <div class="field"><label>{{ entry_password }}</label><input type="password" name="password" value="{{ password }}" placeholder="{{ entry_password }}" id="input-password" class="input" /></div>
-            <button type="submit" class="addr-submit">{{ button_login }}</button>
-            <div class="login-forgot"><a href="{{ forgotten }}">{{ text_forgotten }}</a></div>
-            <div class="login-divider"></div>
-            <a href="{{ register }}" class="addr-btn login-register">{{ text_new_customer }}</a>
-            {% if redirect %}
-            <input type="hidden" name="redirect" value="{{ redirect }}" />
-            {% endif %}
-            {{ include(helper.template('_partial/omni_auth_section')) }}
-          </form>
+        {% if success %}
+        <div class="alert alert-success login-alert"><i class="fa fa-check-circle"></i><span>{{ success }}</span></div>
+        {% endif %}
+        {% if error_warning %}
+        <div class="alert alert-danger login-alert"><i class="fa fa-exclamation-triangle"></i><span>{{ error_warning }}</span></div>
+        {% endif %}
+        <div class="login-columns">
+          <div class="login-panel login-panel-member">
+            <h2 class="login-panel-title">{{ text_member_title }}</h2>
+            <p class="login-panel-text">{{ text_member_desc }}</p>
+            <form action="{{ action }}" method="post" enctype="multipart/form-data">
+              <input type="text" name="email" value="{{ email }}" placeholder="{{ entry_email_id }}" id="input-email" class="login-input" />
+              <input type="password" name="password" value="{{ password }}" placeholder="{{ entry_password }}" id="input-password" class="login-input" />
+              <button type="submit" class="login-submit"><i class="fa fa-lock" aria-hidden="true"></i>{{ button_login_submit }}</button>
+              {% if redirect %}
+              <input type="hidden" name="redirect" value="{{ redirect }}" />
+              {% endif %}
+            </form>
+          </div>
+          <div class="login-panel login-panel-new">
+            <h2 class="login-panel-title">{{ text_new_customer_title }}</h2>
+            <p class="login-panel-text">{{ text_new_customer_desc }}</p>
+            <p class="login-new-hint"><i class="fa fa-hand-o-right" aria-hidden="true"></i>{{ text_for_new_customer }}</p>
+            <a href="{{ register }}" class="login-register-btn"><i class="fa fa-pencil-square-o" aria-hidden="true"></i>{{ button_register_submit }}</a>
+          </div>
         </div>
+        {{ include(helper.template('_partial/omni_auth_section')) }}
       </div>
       {{ content_bottom }}
     </div>

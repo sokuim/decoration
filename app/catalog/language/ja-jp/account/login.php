@@ -12,11 +12,22 @@ $_['text_returning_customer']      = '既にアカウントをお持ちのお客
 $_['text_i_am_returning_customer'] = 'ご登録メールアドレスとパスワードを入力後、「ログイン」をクリックしてください。';
 $_['text_forgotten']               = 'パスワードをお忘れの方は･･･';
 
+// ログインページ（2カラム）
+$_['text_member_title']            = '会員登録済みのお客様';
+$_['text_member_desc']             = '会員ID、パスワードを入力後、「ログインする」を押してください。';
+$_['button_login_submit']          = 'ログインする';
+$_['text_new_customer_title']      = '初めてご利用のお客様（新規会員登録）';
+$_['text_new_customer_desc']       = '「新規会員登録に進む」を押してください。';
+$_['text_for_new_customer']        = '初めての方へ';
+$_['button_register_submit']       = '新規会員登録に進む';
+
 // Entry
 $_['entry_email']                  = 'メールアドレス';
+$_['entry_email_id']               = '会員ID（メールアドレス）';
 $_['entry_password']               = 'パスワード';
 
 // Error
 $_['error_login']                  = '警告: メールアドレス、またはパスワードが違います。';
+$_['error_login_email']            = '正しい会員ID（メールアドレス）、パスワードを入力してください。';
 $_['error_approved']               = '警告: お客様がログインするにはアカウント登録が承認される必要があります。';
 $_['error_attempts']               = '警告: アカウントが許可されたログイン試行回数を超えました。 1時間後にもう一度お試しください。';
