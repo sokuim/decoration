@@ -35,6 +35,7 @@ class ModelCatalogProduct extends Model {
 				'hardware'         => $query->row['hardware'],
 				'movement'         => $query->row['movement'],
 				'specification'    => $query->row['specification'],
+				'spec_attributes'  => $query->row['spec_attributes'],
 				'size'             => $query->row['size'],
 				'quantity'         => $query->row['quantity'],
 				'stock_status'     => $query->row['stock_status'],

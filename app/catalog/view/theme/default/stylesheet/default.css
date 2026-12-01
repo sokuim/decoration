@@ -970,10 +970,18 @@ body.product-product .zoomLens{z-index:40!important}
 #product-product .pd-attrs .pd-attr-label{display:block;flex:0 0 96px;padding:0;font-size:14px;font-weight:400;line-height:1.7;color:var(--slate);text-align:left;background:none;border-radius:0}
 #product-product .pd-attrs .pd-attr-value{display:block;flex:1 1 auto;min-width:0;line-height:1.7}
 #product-product .pd-attrs .pd-attr-value a{color:var(--ink);text-decoration:none}
-#product-product .pd-spec-group{border:0;padding:0;margin:0 0 20px}
-#product-product .pd-spec-group li{padding:5px 0}
-#product-product .pd-spec-group .pd-attr-label{flex:0 0 110px}
-#product-product .pd-spec-group .pd-attr-value{line-height:1.9}
+#product-product .pd-spec-group{border:0;padding:0;margin:0}
+#product-product .pd-spec-group li{padding:15px 0;border-bottom:1px solid var(--line)}
+#product-product .pd-spec-group li:last-child{border-bottom:0}
+#product-product .pd-spec-group .pd-attr-label{flex:0 0 220px;font-size:15px;font-weight:700;color:var(--ink)}
+#product-product .pd-spec-group .pd-attr-value{font-size:15px;line-height:1.9;color:var(--ink)}
+/* 商品详情：属性面板（白底、无边框，参考截图） */
+#product-product .pd-spec-panel{background:transparent;border:0;border-radius:0;padding:0;margin:0}
+#product-product .pd-spec-title{margin:22px 0 6px;font-size:18px;font-weight:700;line-height:1.5;color:var(--ink)}
+@media (max-width:767px){
+  #product-product .pd-spec-group li{flex-direction:column;gap:6px}
+  #product-product .pd-spec-group .pd-attr-label{flex:none}
+}
 #product-product .tax-discounts-box{list-style:none;margin:0;padding:0;font-size:12.5px;color:var(--slate)}
 #product-product hr{border-color:var(--line);margin:12px 0}
 #product-product #product .form-group{margin-bottom:16px}
@@ -1013,7 +1021,7 @@ body.product-product .zoomLens{z-index:40!important}
 #product-product .pd-delivery-notice-list li:before{content:"※";margin-right:2px}
 /* 商品详情页收藏按钮（空心 / 实心） */
 #product-product .pd-wishlist{position:relative;margin:16px 0 0}
-#product-product .pd-wishlist-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;padding:0 20px;background:#fff;border:1px solid #C6C0B8;border-radius:10px;font-size:16px;line-height:1.2;color:var(--ink);cursor:pointer}
+#product-product .pd-wishlist-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;padding:0 20px;background:#fff;border:1px solid #C6C0B8;border-radius:6px;font-size:16px;line-height:1.2;color:var(--ink);cursor:pointer}
 #product-product .pd-wishlist-btn:hover{border-color:#A8A199}
 #product-product .pd-wishlist-btn .fa{font-size:18px;color:#8A837B}
 #product-product .pd-wishlist-btn.is-active .fa{color:#C0867E}
@@ -1051,11 +1059,16 @@ body.product-product .zoomLens{z-index:40!important}
 #product-product .review-author{margin:18px 0 0;font-size:18px;font-weight:700;line-height:1.5;color:var(--ink)}
 #product-product .review-options{list-style:none;display:flex;flex-wrap:wrap;gap:6px 28px;margin:12px 0 0;padding:0;font-size:14px;line-height:1.7;color:var(--slate)}
 #product-product .review-text{margin:20px 0 0;font-size:14px;line-height:1.9;color:var(--ink)}
-#product-product .review-empty{padding:16px 0;font-size:14px;color:var(--slate)}
+#product-product .review-empty{padding:16px 0;font-size:14px;color:var(--slate);text-align:center}
+#product-product .review-notice{margin:28px 0 8px;padding:18px 0;text-align:center;font-size:14px;line-height:1.8;color:#4A4A4A}
 #product-product .pd-cart-btn:hover{background:var(--verm-deep)!important;border-color:var(--verm-deep)!important}
 #product-product .pd-links{display:flex;gap:28px;margin:18px 0 22px}
 #product-product .pd-links a{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--slate);text-decoration:none}
 #product-product .pd-links a:hover{color:var(--ink)}
+/* 商品详情页底部：相关商品、最近浏览顶部间距 38px */
+#product-product .related-products-section{margin:38px 0 0}
+/* 最近浏览（不随 tab 切换） */
+#product-product .pd-recently-viewed{margin:38px 0 0}
 
 /* ===== 商品详情页：tab-content 内容适配 ===== */
 #product-product .pd-attr-table{background:transparent;margin:0 0 20px}
@@ -1160,46 +1173,50 @@ body.product-product .zoomLens{z-index:40!important}
 #common-home .latest-product:hover .price,#common-home .special-product:hover .price{opacity:1}
 #common-home .latest-product-footer .latest-product-link,#common-home .special-product-footer .special-product-link{margin-top:0;flex:none}
 @media(max-width:991px){#common-home .latest-section ul.product-grid,#common-home .special-section ul.product-grid{grid-template-columns:repeat(2,1fr)}}
-/* 最近浏览：一行显示 5 个，左右箭头位于商品行两侧，不遮挡商品（样式同特集模块） */
-.recently-viewed-slider{display:flex;align-items:center;gap:10px}
+/* 最近浏览、相关商品：一行显示 5 个，左右箭头位于商品行两侧，不遮挡商品（样式同特集模块） */
+.recently-viewed-slider,.related-products-slider{display:flex;align-items:center;gap:10px}
 .recently-viewed-arrow{flex:0 0 40px;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:0;background:transparent;color:#9A948B;cursor:pointer}
 .recently-viewed-arrow svg{width:22px;height:22px;stroke:currentColor}
 .recently-viewed-arrow:hover{color:var(--ink);opacity:.7}
 .recently-viewed-arrow.swiper-button-disabled{opacity:.3;cursor:default}
 .recently-viewed-viewport{flex:1;min-width:0}
-.recently-viewed-slider .swiper-container{overflow:hidden}
-.recently-viewed-slider .swiper-wrapper{align-items:stretch}
-.recently-viewed-slider .swiper-slide{height:auto}
-.recently-viewed-slider .swiper-slide .product-thumb{height:100%;margin-bottom:0}
-/* 最近浏览：收藏按钮常驻显示，位于图片右上角；实心=已收藏，空心=未收藏 */
-.recently-viewed-section .product-thumb .image .button-group{opacity:1;top:10px;left:auto;right:10px;width:auto;margin-top:0;text-align:right}
-.recently-viewed-section .product-thumb .image .button-group .wishlist-toggle .fa-heart{color:var(--btn-red)}
-.recently-viewed-section .product-thumb .image .button-group .wishlist-toggle .fa-heart-o{color:var(--ink)}
+.recently-viewed-slider .swiper-container,.related-products-slider .swiper-container{overflow:hidden}
+.recently-viewed-slider .swiper-wrapper,.related-products-slider .swiper-wrapper{align-items:stretch}
+.recently-viewed-slider .swiper-slide,.related-products-slider .swiper-slide{height:auto}
+.recently-viewed-slider .swiper-slide .product-thumb,.related-products-slider .swiper-slide .product-thumb{height:100%;margin-bottom:0}
+/* 最近浏览、相关商品：收藏按钮常驻显示，位于图片右上角；实心=已收藏，空心=未收藏 */
+.recently-viewed-section .product-thumb .image .button-group,.related-products-section .product-thumb .image .button-group{opacity:1;top:10px;left:auto;right:10px;width:auto;margin-top:0;text-align:right}
+.recently-viewed-section .product-thumb .image .button-group .wishlist-toggle .fa-heart,.related-products-section .product-thumb .image .button-group .wishlist-toggle .fa-heart{color:var(--btn-red)}
+.recently-viewed-section .product-thumb .image .button-group .wishlist-toggle .fa-heart-o,.related-products-section .product-thumb .image .button-group .wishlist-toggle .fa-heart-o{color:var(--ink)}
 /* 收藏图标撑满 25x25 按钮 */
-.recently-viewed-section .product-thumb .image .button-group .wishlist-toggle{display:flex;align-items:center;justify-content:center;width:25px;height:25px;padding:0}
-.recently-viewed-section .product-thumb .image .button-group .wishlist-toggle .fa{font-size:25px;line-height:1;width:auto;height:auto}
-/* 最近浏览：悬停时价格保持显示 */
-.recently-viewed-section .product-thumb:hover .price{opacity:1}
-/* 最近浏览：不显示商品卡片边框 */
-.recently-viewed-section .product-thumb{border:0}
-/* 最近浏览：图片与商品名间距 10px */
-.recently-viewed-section .product-thumb .caption{padding-top:10px}
-/* 最近浏览：商品名最多 3 行，超出省略 */
-.recently-viewed-section .product-thumb .product-name{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;height:auto;text-overflow:clip;text-align:left}
-/* 最近浏览：价格靠左显示 */
-.recently-viewed-section .product-thumb .price{text-align:left}
-/* 最近浏览：不显示商品评分 */
-.recently-viewed-section .product-thumb .caption .rating{display:none}
+.recently-viewed-section .product-thumb .image .button-group .wishlist-toggle,.related-products-section .product-thumb .image .button-group .wishlist-toggle{display:flex;align-items:center;justify-content:center;width:25px;height:25px;padding:0}
+.recently-viewed-section .product-thumb .image .button-group .wishlist-toggle .fa,.related-products-section .product-thumb .image .button-group .wishlist-toggle .fa{font-size:25px;line-height:1;width:auto;height:auto}
+/* 最近浏览、相关商品：悬停时价格保持显示 */
+.recently-viewed-section .product-thumb:hover .price,.related-products-section .product-thumb:hover .price{opacity:1}
+/* 最近浏览、相关商品：不显示商品卡片边框 */
+.recently-viewed-section .product-thumb,.related-products-section .product-thumb{border:0}
+/* 最近浏览、相关商品：图片与商品名间距 10px */
+.recently-viewed-section .product-thumb .caption,.related-products-section .product-thumb .caption{padding-top:10px}
+/* 最近浏览、相关商品：商品名最多 3 行，超出省略 */
+.recently-viewed-section .product-thumb .product-name,.related-products-section .product-thumb .product-name{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;height:auto;text-overflow:clip;text-align:left}
+/* 最近浏览、相关商品：价格靠左显示 */
+.recently-viewed-section .product-thumb .price,.related-products-section .product-thumb .price{text-align:left}
+/* 最近浏览、相关商品：不显示商品评分 */
+.recently-viewed-section .product-thumb .caption .rating,.related-products-section .product-thumb .caption .rating{display:none}
 /* 收藏按钮：无边框、无背景，悬停/点击不改变样式 */
 .recently-viewed-section .product-thumb .image .button-group .wishlist-toggle,
 .recently-viewed-section .product-thumb .image .button-group .wishlist-toggle:hover,
 .recently-viewed-section .product-thumb .image .button-group .wishlist-toggle:focus,
-.recently-viewed-section .product-thumb .image .button-group .wishlist-toggle:active{background:transparent!important;border:0!important;box-shadow:none!important;outline:none!important}
+.recently-viewed-section .product-thumb .image .button-group .wishlist-toggle:active,
+.related-products-section .product-thumb .image .button-group .wishlist-toggle,
+.related-products-section .product-thumb .image .button-group .wishlist-toggle:hover,
+.related-products-section .product-thumb .image .button-group .wishlist-toggle:focus,
+.related-products-section .product-thumb .image .button-group .wishlist-toggle:active{background:transparent!important;border:0!important;box-shadow:none!important;outline:none!important}
 /* 首页各模块统一顶部间距 30px */
 #common-home #content > *{margin-top:30px}
 .section-header{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px}
 /* 推荐商品、最近浏览：标题整行下方分隔线 */
-.featured-section .section-header,.recently-viewed-section .section-header,.latest-section .section-header,.special-section .section-header{border-bottom:1px solid var(--line);padding-bottom:10px}
+.featured-section .section-header,.recently-viewed-section .section-header,.related-products-section .section-header,.latest-section .section-header,.special-section .section-header{border-bottom:1px solid var(--line);padding-bottom:10px}
 /* 商品价格统一显示 税込 标志 */
 .price-included{margin-right:5px;font-size:12px;font-weight:400;color:var(--slate);white-space:nowrap}
 .pd-price .price-included{font-size:14px;margin-right:10px}

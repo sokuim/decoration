@@ -64,16 +64,6 @@
             </button>
             <div class="pd-wishlist-tip" hidden>{{ text_wishlist_added_tip }}</div>
           </div>
-          {% if review_status %}
-          <div class="pd-rating">
-            <span class="pd-stars">
-              {% for i in 1..5 %}
-              <i class="fa fa-star{{ rating < i ? ' off' }}"></i>
-              {% endfor %}
-            </span>
-            <a class="pd-review-count" href="javascript:void(0);"><i class="fa fa-comment"></i> {{ reviews }}</a>
-          </div>
-          {% endif %}
           {% if price %}
           <ul class="tax-discounts-box">
             {% if tax %}
@@ -86,9 +76,6 @@
             {% endif %}
           </ul>
           {% endif %}
-          </div>
-          <div class="pd-links">
-            <a href="javascript:void(0);" onclick="compare.add('{{ product_id }}');"><i class="fa fa-exchange"></i> {{ button_compare }}</a>
           </div>
         </div>
       </div>
@@ -106,9 +93,10 @@
       <div class="tab-content">
         <div class="tab-pane active" id="tab-description">
           <div class="container-inner">
-          {% if model or color or material or accessory or movement or bezel or band or waterproof or feature or hardware or size or weight_value or specification or tags or attribute_groups or shipping_info or return_info %}
+          {% if model or spec_attributes or tags or attribute_groups or shipping_info or return_info %}
           <div class="pd-panel pd-spec-panel">
-            {% if model or color or material or accessory or movement or bezel or band or waterproof or feature or hardware or size or weight_value or specification or tags or shipping_info or return_info %}
+            <h2 class="pd-spec-title">{{ text_product_detail }}</h2>
+            {% if model or spec_attributes or tags or shipping_info or return_info %}
             <ul class="list-unstyled pd-attrs pd-spec-group">
               {% if shipping_info %}
               <li><span class="pd-attr-label">{{ text_shipping_info }}</span><span class="pd-attr-value">{{ shipping_info }}</span></li>
@@ -119,42 +107,9 @@
               {% if model %}
               <li><span class="pd-attr-label">{{ text_model }}</span><span class="pd-attr-value">{{ model }}</span></li>
               {% endif %}
-              {% if material %}
-              <li><span class="pd-attr-label">{{ text_material }}</span><span class="pd-attr-value">{{ material }}</span></li>
-              {% endif %}
-              {% if size %}
-              <li><span class="pd-attr-label">{{ text_size }}</span><span class="pd-attr-value">{{ size }}</span></li>
-              {% endif %}
-              {% if color %}
-              <li><span class="pd-attr-label">{{ text_color }}</span><span class="pd-attr-value">{{ color }}</span></li>
-              {% endif %}
-              {% if hardware %}
-              <li><span class="pd-attr-label">{{ text_hardware }}</span><span class="pd-attr-value">{{ hardware }}</span></li>
-              {% endif %}
-              {% if movement %}
-              <li><span class="pd-attr-label">{{ text_movement }}</span><span class="pd-attr-value">{{ movement }}</span></li>
-              {% endif %}
-              {% if bezel %}
-              <li><span class="pd-attr-label">{{ text_bezel }}</span><span class="pd-attr-value">{{ bezel }}</span></li>
-              {% endif %}
-              {% if band %}
-              <li><span class="pd-attr-label">{{ text_band }}</span><span class="pd-attr-value">{{ band }}</span></li>
-              {% endif %}
-              {% if waterproof %}
-              <li><span class="pd-attr-label">{{ text_waterproof }}</span><span class="pd-attr-value">{{ waterproof }}</span></li>
-              {% endif %}
-              {% if feature %}
-              <li><span class="pd-attr-label">{{ text_feature }}</span><span class="pd-attr-value">{{ feature }}</span></li>
-              {% endif %}
-              {% if specification %}
-              <li><span class="pd-attr-label">{{ text_specification }}</span><span class="pd-attr-value">{{ specification }}</span></li>
-              {% endif %}
-              {% if weight_value %}
-              <li><span class="pd-attr-label">{{ text_weight_label }}</span><span class="pd-attr-value">{{ weight_value }}</span></li>
-              {% endif %}
-              {% if accessory %}
-              <li><span class="pd-attr-label">{{ text_accessory }}</span><span class="pd-attr-value">{{ accessory }}</span></li>
-              {% endif %}
+              {% for spec_attribute in spec_attributes %}
+              <li><span class="pd-attr-label">{{ spec_attribute.label }}{% if spec_attribute.label %}：{% endif %}</span><span class="pd-attr-value">{{ spec_attribute.value }}</span></li>
+              {% endfor %}
               {% if tags %}
               <li><span class="pd-attr-label">{{ text_tags }}</span><span class="pd-attr-value">{% for tag in tags %}{{ tag.tag }}{% if not loop.last %}、{% endif %}{% endfor %}</span></li>
               {% endif %}
@@ -174,11 +129,6 @@
               {% endfor %}
             </table>
             {% endif %}
-          </div>
-          {% endif %}
-          {% if description %}
-          <div class="pd-panel pd-description-panel">
-            <div class="pd-description">{{ description }}</div>
           </div>
           {% endif %}
           </div>
@@ -211,37 +161,45 @@
               </div>
             </div>
             <div id="review"></div>
+            <div class="review-notice">{{ text_review_notice }}</div>
           </div>
         </div>
         {% endif %}
       </div>
       <div class="container-inner">
-      {% if products %}
-      <h3 class="widget-title"><span>{{ text_related }}</span></h3>
-      <div class="row"> {% set i = 0 %}
-        {% for product in products %}
-        {% if column_left and column_right %}
-        {% set class = 'col-xs-8 col-sm-6' %}
-        {% elseif column_left or column_right %}
-        {% set class = 'col-xs-6 col-md-4' %}
-        {% else %}
-        {% set class = 'col-xs-6 col-sm-3' %}
-        {% endif %}
-        <div class="{{ class }}">
-          {{ include(helper.template('_partial/product/product_single')) }}
-        </div>
-        {% if column_left and column_right and (i + 1) % 2 == 0 %}
-        <div class="clearfix visible-md visible-sm"></div>
-        {% elseif column_left or column_right and (i + 1) % 3 == 0 %}
-        <div class="clearfix visible-md"></div>
-        {% elseif (i + 1) % 4 == 0 %}
-        <div class="clearfix visible-md"></div>
-        {% endif %}
-        {% set i = i + 1 %}
-        {% endfor %} </div>
-        {% endif %}
       {{ content_bottom }}
       </div>
+  {% if products %}
+  <section class="product-section related-products-section">
+    <div class="container-inner">
+      <div class="section-header">
+        <h2>{{ text_related }}</h2>
+      </div>
+      <div class="related-products-slider">
+        {% if products|length > 5 %}
+        <button type="button" class="recently-viewed-arrow rp-prev" aria-label="前へ"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        {% endif %}
+        <div class="recently-viewed-viewport">
+          <div id="related-products" class="swiper-container">
+            <div class="swiper-wrapper">
+              {% for product in products %}
+              <div class="swiper-slide">
+                {{ include(helper.template('_partial/product/product_card'), {hide_compare: true, hide_wishlist_alert: true, wishlist_state: true, hide_cart: true}) }}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        {% if products|length > 5 %}
+        <button type="button" class="recently-viewed-arrow rp-next" aria-label="次へ"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+  {% if recently_viewed %}
+  <div class="pd-recently-viewed">{{ recently_viewed }}</div>
+  {% endif %}
 </div>
 <script type="text/javascript"><!--
   jQuery(document).ready(function($) {
@@ -410,6 +368,34 @@
         }, 3000));
       }
     });
+
+    // 相关商品：与最近浏览相同的滑动展示
+    if ($('#related-products').length) {
+      new Swiper('#related-products', {
+        slidesPerView: 5,
+        slidesPerGroup: 1,
+        spaceBetween: 10,
+        watchOverflow: true,
+        navigation: {
+          nextEl: '.rp-next',
+          prevEl: '.rp-prev'
+        }
+      });
+
+      // 收藏/取消收藏切换
+      $('#related-products').on('click', '.wishlist-toggle', function() {
+        var $btn = $(this);
+        var product_id = $btn.attr('data-product-id');
+
+        if ($btn.hasClass('is-active')) {
+          wishlist.remove(product_id, false);
+          $btn.removeClass('is-active').find('i').removeClass('fa-heart').addClass('fa-heart-o');
+        } else {
+          wishlist.add(product_id, false);
+          $btn.addClass('is-active').find('i').removeClass('fa-heart-o').addClass('fa-heart');
+        }
+      });
+    }
   });
 //--></script>
 {{ footer }}

@@ -626,6 +626,57 @@ class ControllerProductProduct extends Controller {
 			$weight = trim((string)$product_info['weight']);
 			$data['weight_value'] = ($weight !== '' && (!is_numeric($weight) || (float)$weight > 0)) ? $weight : '';
 
+			// 属性项目（后台可自由配置标签与内容，可多个）
+			$data['spec_attributes'] = array();
+
+			$spec_attributes = json_decode((string)$product_info['spec_attributes'], true);
+
+			if (is_array($spec_attributes) && $spec_attributes) {
+				foreach ($spec_attributes as $spec_attribute) {
+					$spec_label = isset($spec_attribute['label']) ? trim((string)$spec_attribute['label']) : '';
+					$spec_value = isset($spec_attribute['value']) ? trim((string)$spec_attribute['value']) : '';
+
+					if ($spec_label !== '' || $spec_value !== '') {
+						$data['spec_attributes'][] = array(
+							'label' => htmlspecialchars($spec_label, ENT_QUOTES, 'UTF-8'),
+							'value' => nl2br(htmlspecialchars($spec_value, ENT_QUOTES, 'UTF-8'))
+						);
+					}
+				}
+			} else {
+				// 兼容旧数据：将原有固定字段转换为属性项目
+				$legacy_spec_fields = array(
+					'material'      => 'text_material',
+					'size'          => 'text_size',
+					'specification' => 'text_specification',
+					'accessory'     => 'text_accessory',
+					'weight'        => 'text_weight_label',
+					'color'         => 'text_color',
+					'hardware'      => 'text_hardware',
+					'movement'      => 'text_movement',
+					'bezel'         => 'text_bezel',
+					'band'          => 'text_band',
+					'waterproof'    => 'text_waterproof',
+					'feature'       => 'text_feature'
+				);
+
+				foreach ($legacy_spec_fields as $legacy_field => $legacy_text_key) {
+					$legacy_value = trim((string)$product_info[$legacy_field]);
+
+					// 重量为 0 时视为未设置
+					if ($legacy_field == 'weight' && is_numeric($legacy_value) && (float)$legacy_value <= 0) {
+						$legacy_value = '';
+					}
+
+					if ($legacy_value !== '') {
+						$data['spec_attributes'][] = array(
+							'label' => htmlspecialchars(rtrim($this->language->get($legacy_text_key), ':：'), ENT_QUOTES, 'UTF-8'),
+							'value' => nl2br(htmlspecialchars($legacy_value, ENT_QUOTES, 'UTF-8'))
+						);
+					}
+				}
+			}
+
 			$data['review_status'] = $this->config->get('config_review_status');
 
 			if ($this->config->get('config_review_guest') || $this->customer->isLogged()) {
@@ -687,6 +738,25 @@ class ControllerProductProduct extends Controller {
 
 			$results = $this->model_catalog_product->getProductRelated($this->request->get['product_id']);
 
+			// 相关商品使用与「最近浏览」相同的滑动展示，需引入 swiper
+			if ($results) {
+				$this->document->addStyle('catalog/view/javascript/jquery/swiper/css/swiper.min.css');
+				$this->document->addScript('catalog/view/javascript/jquery/swiper/js/swiper.min.js');
+			}
+
+			// 已登录读取收藏商品；游客读取会话中的收藏，用于区分实心/空心
+			$wishlist_ids = array();
+
+			if ($this->customer->isLogged()) {
+				$this->load->model('account/wishlist');
+
+				foreach ($this->model_account_wishlist->getWishlist() as $wishlist) {
+					$wishlist_ids[] = (int)$wishlist['product_id'];
+				}
+			} elseif (isset($this->session->data['wishlist']) && is_array($this->session->data['wishlist'])) {
+				$wishlist_ids = array_map('intval', $this->session->data['wishlist']);
+			}
+
 			foreach ($results as $result) {
 				$image = $this->model_tool_image->resize($result['image'], $this->config->get('theme_' . $this->config->get('config_theme') . '_image_related_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_related_height'));
 
@@ -724,6 +794,7 @@ class ControllerProductProduct extends Controller {
 					'tax'         => $tax,
 					'minimum'     => $result['minimum'] > 0 ? $result['minimum'] : 1,
 					'rating'      => $rating,
+					'in_wishlist' => in_array((int)$result['product_id'], $wishlist_ids, true),
 					'href'        => $this->url->link('product/product', 'product_id=' . $result['product_id'])
 				);
 			}
@@ -752,6 +823,9 @@ class ControllerProductProduct extends Controller {
 			}
 
 			$this->model_catalog_product->updateViewed($this->request->get['product_id']);
+
+			// 最近浏览的商品（页面底部，不随 tab 切换）
+			$data['recently_viewed'] = $this->load->controller('extension/module/recently_viewed', array());
 
 			$data['column_left'] = $this->load->controller('common/column_left');
 			$data['column_right'] = $this->load->controller('common/column_right');

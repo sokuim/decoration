@@ -20,6 +20,14 @@ class ControllerCatalogProduct extends Controller {
 		$this->load->model('catalog/product');
 
 		if (($this->request->server['REQUEST_METHOD'] == 'POST') && $this->validateForm()) {
+			$this->request->post['spec_attributes'] = $this->getSpecAttributesJson($this->request->post);
+
+			foreach (array('color', 'material', 'accessory', 'bezel', 'band', 'waterproof', 'feature', 'hardware', 'movement', 'specification', 'size') as $legacy_spec_key) {
+				if (!isset($this->request->post[$legacy_spec_key])) {
+					$this->request->post[$legacy_spec_key] = '';
+				}
+			}
+
 			$this->model_catalog_product->addProduct($this->request->post);
 
 			$this->session->data['success'] = $this->language->get('text_success');
@@ -72,6 +80,14 @@ class ControllerCatalogProduct extends Controller {
 		$this->load->model('catalog/product');
 
 		if (($this->request->server['REQUEST_METHOD'] == 'POST') && $this->validateForm()) {
+			$this->request->post['spec_attributes'] = $this->getSpecAttributesJson($this->request->post);
+
+			foreach (array('color', 'material', 'accessory', 'bezel', 'band', 'waterproof', 'feature', 'hardware', 'movement', 'specification', 'size') as $legacy_spec_key) {
+				if (!isset($this->request->post[$legacy_spec_key])) {
+					$this->request->post[$legacy_spec_key] = '';
+				}
+			}
+
 			$this->model_catalog_product->editProduct($this->request->get['product_id'], $this->request->post);
 
 			$this->session->data['success'] = $this->language->get('text_success');
@@ -854,6 +870,46 @@ class ControllerCatalogProduct extends Controller {
 			$data['size'] = '';
 		}
 
+		// 属性设置：除商品型号外，标签与内容均可自由配置，可添加多行
+		if (isset($this->request->post['spec_attribute_label'])) {
+			$data['spec_attributes'] = array();
+
+			$spec_labels = (array)$this->request->post['spec_attribute_label'];
+			$spec_values = isset($this->request->post['spec_attribute_value']) ? (array)$this->request->post['spec_attribute_value'] : array();
+
+			foreach ($spec_labels as $spec_index => $spec_label) {
+				$data['spec_attributes'][] = array(
+					'label' => $spec_label,
+					'value' => isset($spec_values[$spec_index]) ? $spec_values[$spec_index] : ''
+				);
+			}
+		} elseif (!empty($product_info) && trim((string)$product_info['spec_attributes']) !== '') {
+			$spec_attributes = json_decode($product_info['spec_attributes'], true);
+
+			$data['spec_attributes'] = is_array($spec_attributes) ? $spec_attributes : array();
+		} elseif (!empty($product_info)) {
+			// 旧数据：将原有固定字段转为可编辑的属性行
+			$data['spec_attributes'] = array();
+
+			foreach (array('material', 'size', 'specification', 'accessory', 'weight', 'color', 'hardware', 'movement', 'bezel', 'band', 'waterproof', 'feature') as $spec_field) {
+				$spec_value = isset($product_info[$spec_field]) ? trim((string)$product_info[$spec_field]) : '';
+
+				// 重量为 0 时视为未设置
+				if ($spec_field == 'weight' && is_numeric($spec_value) && (float)$spec_value <= 0) {
+					$spec_value = '';
+				}
+
+				if ($spec_value !== '') {
+					$data['spec_attributes'][] = array(
+						'label' => $this->language->get('entry_' . $spec_field),
+						'value' => $spec_value
+					);
+				}
+			}
+		} else {
+			$data['spec_attributes'] = array();
+		}
+
 		$this->load->model('setting/store');
 
 		$data['stores'] = array();
@@ -1369,6 +1425,29 @@ class ControllerCatalogProduct extends Controller {
 		$data['footer'] = $this->load->controller('common/footer');
 
 		$this->response->setOutput($this->load->view('catalog/product_form', $data));
+	}
+
+	protected function getSpecAttributesJson($post) {
+		$labels = isset($post['spec_attribute_label']) && is_array($post['spec_attribute_label']) ? $post['spec_attribute_label'] : array();
+		$values = isset($post['spec_attribute_value']) && is_array($post['spec_attribute_value']) ? $post['spec_attribute_value'] : array();
+
+		$attributes = array();
+
+		foreach ($labels as $index => $label) {
+			$label = trim((string)$label);
+			$value = isset($values[$index]) ? trim((string)$values[$index]) : '';
+
+			if ($label === '' && $value === '') {
+				continue;
+			}
+
+			$attributes[] = array(
+				'label' => $label,
+				'value' => $value
+			);
+		}
+
+		return json_encode($attributes, JSON_UNESCAPED_UNICODE);
 	}
 
 	protected function validateForm() {
