@@ -6,7 +6,7 @@
 </div>
 <div id="product-search" class="search-page">
   <div class="search-form">
-    <input type="text" name="search" value="{{ search }}" placeholder="{{ text_search_placeholder }}" id="input-search" />
+    <input type="text" name="search" value="{{ search }}" placeholder="{{ text_search_placeholder }}" id="input-search" data-category-id="{{ category_id }}" />
     <button type="button" id="button-search">{{ button_search }}</button>
   </div>
 
@@ -47,6 +47,12 @@ $('#button-search').bind('click', function() {
 
   if (search) {
     url += '&search=' + encodeURIComponent(search);
+  }
+
+  var category_id = parseInt($('#input-search').attr('data-category-id'), 10) || 0;
+
+  if (category_id > 0) {
+    url += '&category_id=' + encodeURIComponent(category_id) + '&sub_category=1';
   }
 
   location = url;

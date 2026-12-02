@@ -104,13 +104,19 @@ $(document).ready(function() {
   });
 
   /* Search */
-  $('#search input[name=\'search\']').parent().find('button').on('click', function() {
+  $('#search button.search-go, #search button.go').on('click', function() {
     var url = $('base').attr('href') + 'index.php?route=product/search';
 
-    var value = $(this).siblings('input').val();
+    var value = $(this).siblings('input[name=\'search\']').val();
 
     if (value) {
       url += '&search=' + encodeURIComponent(value);
+    }
+
+    var category_id = $(this).parent().find('[name=\'category_id\']').val();
+
+    if (category_id > 0) {
+      url += '&category_id=' + encodeURIComponent(category_id) + '&sub_category=1';
     }
 
     location = url;
@@ -118,7 +124,7 @@ $(document).ready(function() {
 
   $('#search input[name=\'search\']').on('keydown', function(e) {
     if (e.keyCode == 13) {
-      $(this).siblings('button').trigger('click');
+      $('#search button.search-go, #search button.go').trigger('click');
     }
   });
 

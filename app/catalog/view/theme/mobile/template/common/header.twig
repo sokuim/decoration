@@ -54,7 +54,7 @@
 <script src="catalog/view/javascript/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
 <script src="catalog/view/javascript/layer/layer.js" type="text/javascript"></script>
 <link href="catalog/view/theme/default/stylesheet/stylesheet.css?v=asgd9a7jk21bxaiusc9" rel="stylesheet">
-<link href="catalog/view/theme/mobile/stylesheet/mobile.css?v=20261123ad" rel="stylesheet">
+<link href="catalog/view/theme/mobile/stylesheet/mobile.css?v=20261203drawertop" rel="stylesheet">
 <link href="catalog/view/javascript/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
 {% for style in styles %}
 <link href="{{ style.href }}" type="text/css" rel="{{ style.rel }}" media="{{ style.media }}" />
@@ -62,7 +62,7 @@
 {% for script in scripts %}
 <script src="{{ script }}" type="text/javascript"></script>
 {% endfor %}
-<script src="catalog/view/javascript/common.js?v=20261112b" type="text/javascript"></script>
+<script src="catalog/view/javascript/common.js?v=20261202subcat" type="text/javascript"></script>
 {% for link in links %}
 <link href="{{ link.href }}" rel="{{ link.rel }}" />
 {% endfor %}
@@ -76,26 +76,73 @@
 {% if not modal %}
 {% set simple = class in ['account-login', 'account-register', 'account-forgotten'] %}
 {% if not simple %}
-{{ top_ad }}
-<div class="hd-contact"><span class="hc-label">{{ text_order_contact }}</span>{% if store_email %}<a href="mailto:{{ store_email }}">{{ store_email }}</a>{% endif %}</div>
 <header class="hd">
   <div class="hd-top">
-    <button type="button" class="hamb" onclick="openDrawer()" aria-label="{{ text_menu }}"><i></i><i></i><i></i></button>
     {% if class == 'common-home' %}
-    <h1 class="logo"><img src="{{ logo }}" alt="{{ name }}" /></h1>
+    <h1 class="logo"><a href="{{ home }}"><img src="{{ logo }}" alt="{{ name }}" /></a></h1>
     {% else %}
-    <div class="logo"><img src="{{ logo }}" alt="{{ name }}" /></div>
+    <div class="logo"><a href="{{ home }}"><img src="{{ logo }}" alt="{{ name }}" /></a></div>
     {% endif %}
     <div class="hd-actions">
-      <a class="hd-search" href="{{ helper.url.link('product/search') }}" aria-label="{{ text_search }}"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
+      <a class="hd-act" href="{{ search_page }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span>{{ text_search_detail }}</span>
+      </a>
       {{ cart }}
+      <button type="button" class="hd-act hd-menu" onclick="openDrawer()" aria-label="{{ text_menu }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span>{{ text_menu }}</span>
+      </button>
     </div>
   </div>
   {{ search }}
+  {% if nav_links %}
+  <nav class="hd-nav" aria-label="メインナビゲーション">
+    <button type="button" class="hd-nav-arrow hd-nav-prev" aria-label="前へ">
+      <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <div class="hd-nav-scroll">
+      <ul>
+        {% for nav_link in nav_links %}
+        <li><a href="{{ nav_link.link }}">{{ nav_link.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <button type="button" class="hd-nav-arrow hd-nav-next" aria-label="次へ">
+      <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </nav>
+  <script type="text/javascript"><!--
+  jQuery(function($) {
+    var $nav = $('.hd-nav');
+    if (!$nav.length) return;
+    var $scroll = $nav.find('.hd-nav-scroll');
+    var $prev = $nav.find('.hd-nav-prev');
+    var $next = $nav.find('.hd-nav-next');
+
+    function updateNav() {
+      var el = $scroll[0];
+      $prev.toggle(el.scrollLeft > 2);
+      $next.toggle(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    }
+
+    function scrollNav(dir) {
+      var el = $scroll[0];
+      $scroll.stop().animate({ scrollLeft: el.scrollLeft + dir * Math.round(el.clientWidth * 0.7) }, 250);
+    }
+
+    $prev.on('click', function() { scrollNav(-1); });
+    $next.on('click', function() { scrollNav(1); });
+    $scroll.on('scroll', updateNav);
+    $(window).on('resize', updateNav);
+    updateNav();
+  });
+  --></script>
+  {% endif %}
 </header>
 {{ menu }}
 <script type="text/javascript">
-function openDrawer(){ document.getElementById('drawer').classList.add('show'); document.getElementById('overlay').classList.add('show'); }
+function openDrawer(){ var drawer = document.getElementById('drawer'); drawer.classList.add('show'); drawer.querySelector('.drawer-body').scrollTop = 0; document.getElementById('overlay').classList.add('show'); }
 function closeDrawer(){ document.getElementById('drawer').classList.remove('show'); document.getElementById('overlay').classList.remove('show'); }
 </script>
 {% endif %}

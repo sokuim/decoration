@@ -1,4 +1,62 @@
 <div id="search" class="search">
+  <button type="button" class="search-cat" aria-label="{{ text_category }}" aria-expanded="false" aria-controls="search-cat-panel">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg>
+  </button>
+  <input type="hidden" name="category_id" value="0" />
+  <input type="text" name="search" value="{{ search }}" placeholder="{{ text_search_placeholder }}" data-placeholder="{{ text_search_placeholder }}" autocomplete="off" />
   <button type="button" class="search-go" aria-label="{{ text_search }}"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-  <input type="text" name="search" value="{{ search }}" placeholder="{{ text_search }}" />
 </div>
+<div class="search-cat-panel" id="search-cat-panel">
+  <ul>
+    <li><button type="button" class="search-cat-item is-active" data-id="0">{{ text_all_categories }}</button></li>
+    {% for category in categories %}
+    <li><button type="button" class="search-cat-item" data-id="{{ category.category_id }}">{{ category.name }}</button></li>
+    {% endfor %}
+  </ul>
+</div>
+<script type="text/javascript"><!--
+jQuery(function($) {
+  var $search = $('#search.search');
+  var $cat = $search.find('.search-cat');
+  var $panel = $('#search-cat-panel');
+  var $input = $search.find('input[name=\'search\']');
+  var $catInput = $search.find('input[name=\'category_id\']');
+
+  function closePanel() {
+    $panel.removeClass('show');
+    $cat.removeClass('is-open').attr('aria-expanded', 'false');
+  }
+
+  $cat.on('click', function(e) {
+    e.stopPropagation();
+    var open = !$panel.hasClass('show');
+
+    $panel.toggleClass('show', open);
+    $cat.toggleClass('is-open', open).attr('aria-expanded', open ? 'true' : 'false');
+  });
+
+  $panel.on('click', '.search-cat-item', function() {
+    var category_id = parseInt($(this).attr('data-id'), 10) || 0;
+
+    $catInput.val(category_id);
+    $panel.find('.search-cat-item').removeClass('is-active');
+    $(this).addClass('is-active');
+
+    $input.attr('placeholder', category_id > 0 ? $.trim($(this).text()) + 'で探す' : $input.attr('data-placeholder'));
+
+    closePanel();
+  });
+
+  $(document).on('click', function(e) {
+    if (!$(e.target).closest('.search-cat-panel, .search-cat').length) {
+      closePanel();
+    }
+  });
+
+  $(document).on('keydown', function(e) {
+    if (e.keyCode === 27) {
+      closePanel();
+    }
+  });
+});
+--></script>

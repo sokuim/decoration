@@ -13,6 +13,7 @@ $_['text_download']      = 'ダウンロード';
 $_['text_logout']        = 'ログアウト';
 $_['text_checkout']      = 'レジへ進む';
 $_['text_search']        = '検索';
+$_['text_search_detail'] = '詳細検索';
 $_['text_all']           = 'すべて見る';
 $_['text_order_contact'] = '注文受付連絡';
 $_['text_wishlist_login_required'] = 'お気に入りを利用するにはログインが必要です。';

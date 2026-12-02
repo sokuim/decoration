@@ -50,6 +50,7 @@ class ControllerCommonCart extends Controller {
 		$data['count'] = $this->cart->countProducts() + (isset($this->session->data['vouchers']) ? count($this->session->data['vouchers']) : 0);
 
 		$data['text_items'] = sprintf($this->language->get('text_items'), $data['count'], $this->currency->format($total, $this->session->data['currency']));
+		$data['text_cart_label'] = $this->language->get('text_cart_label');
 
 		$this->load->model('tool/image');
 		$this->load->model('tool/upload');

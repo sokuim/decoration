@@ -13,8 +13,29 @@
 </div>
 <script type="text/javascript"><!--
 jQuery(document).ready(function($) {
+  {% if banners|length == 1 %}
+  function slideshowView() {
+    return 1;
+  }
+  {% else %}
+  // 按视口宽度计算每次显示的张数（避免 Swiper breakpoints 在移动端误判）
+  function slideshowView() {
+    var width = window.innerWidth || document.documentElement.clientWidth;
+
+    if (width < 768) {
+      return 1;
+    }
+
+    if (width < 992) {
+      return 2;
+    }
+
+    return 3;
+  }
+  {% endif %}
+
   var slideshow{{ module }}_swiper = new Swiper('#slideshow{{ module }}_swiper', {
-    slidesPerView: {% if banners|length == 1 %}1{% else %}3{% endif %},
+    slidesPerView: slideshowView(),
     spaceBetween: {% if banners|length == 1 %}0{% else %}20{% endif %},
     centeredSlides: true,
     pagination: {
@@ -29,19 +50,12 @@ jQuery(document).ready(function($) {
       delay: 4000,
       disableOnInteraction: false
     },
-    loop: true{% if banners|length > 1 %},
-    breakpoints: {
-      0: {
-        slidesPerView: 1
-      },
-      768: {
-        slidesPerView: 2
-      },
-      992: {
-        slidesPerView: 3
-      }
-    }
-    {% endif %}
+    loop: true
+  });
+
+  $(window).on('resize', function() {
+    slideshow{{ module }}_swiper.params.slidesPerView = slideshowView();
+    slideshow{{ module }}_swiper.update();
   });
 
   $('.module-slideshow').hover(function() {

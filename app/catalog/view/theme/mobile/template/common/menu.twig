@@ -2,26 +2,86 @@
 <div class="overlay" id="overlay" onclick="closeDrawer()"></div>
 <aside class="drawer" id="drawer">
   <div class="drawer-head">
-    <div class="logo"><img src="{{ logo }}" alt="{{ helper.config('config_name') }}" /></div>
-    <button type="button" class="drawer-close" onclick="closeDrawer()" aria-label="{{ text_close }}">×</button>
+    <button type="button" class="drawer-close" onclick="closeDrawer()" aria-label="{{ text_close }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <span>{{ text_close }}</span>
+    </button>
   </div>
-  {% if helper.customer.isLogged() %}
-  <div class="drawer-auth">
-    <a class="login" href="{{ helper.url.link('account/account') }}">{{ text_my_page }}</a>
-    <a class="reg" href="{{ helper.url.link('account/logout') }}">{{ text_logout }}</a>
+  <div class="drawer-body">
+  <ul class="drawer-rows">
+    {% if logged %}
+    <li><a class="drawer-row" href="{{ account }}"><span class="dr-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="dr-label">{{ text_my_page }}</span><span class="dr-chev">›</span></a></li>
+    <li><a class="drawer-row" href="{{ logout }}"><span class="dr-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H6v14h4"/><path d="M14 8l4 4-4 4"/><path d="M9 12h9"/></svg></span><span class="dr-label">{{ text_logout }}</span><span class="dr-chev">›</span></a></li>
+    {% else %}
+    <li><a class="drawer-row" href="{{ login }}"><span class="dr-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="dr-label">{{ text_login }}</span><span class="dr-chev">›</span></a></li>
+    <li><a class="drawer-row" href="{{ register }}"><span class="dr-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span><span class="dr-label">{{ text_new_register }}</span><span class="dr-chev">›</span></a></li>
+    {% endif %}
+    <li><a class="drawer-row" href="{{ article }}"><span class="dr-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span class="dr-label">{{ text_menu_notice }}</span><span class="dr-chev">›</span></a></li>
+    <li><a class="drawer-row" href="{{ newsletter }}"><span class="dr-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/></svg></span><span class="dr-label">{{ text_newsletter }}</span><span class="dr-chev">›</span></a></li>
+    {% for item in drawer_menu %}
+    <li><a class="drawer-row" href="{{ item.link }}"><span class="dr-label">{{ item.title }}</span><span class="dr-chev">›</span></a></li>
+    {% endfor %}
+  </ul>
+
+  <div class="drawer-sec">{{ text_recent_favorites }}</div>
+  <div class="drawer-recent">
+    <div class="drawer-sub">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+      <span>{{ text_recent_items }}</span>
+    </div>
+    {% if recent_products %}
+    <div class="drawer-recent-scroll">
+      {% for product in recent_products %}
+      <a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" loading="lazy" /></a>
+      {% endfor %}
+    </div>
+    {% endif %}
   </div>
-  {% else %}
-  <div class="drawer-auth">
-    <a class="login" href="{{ helper.url.link('account/login') }}">{{ text_login }}</a>
-    <a class="reg" href="{{ helper.url.link('account/register') }}">{{ text_new_register }}</a>
+  <a class="drawer-row drawer-fav" href="{{ wishlist }}">
+    <span class="dr-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-6.5-4.2-6.5-9.2a3.8 3.8 0 0 1 7.5 0 3.8 3.8 0 0 1 7.5 0C20.5 15.8 12 20 12 20z"/></svg></span>
+    <span class="dr-label">{{ text_favorite }}</span>
+    <span class="dr-chev">›</span>
+  </a>
+  {% if not logged %}
+  <div class="drawer-fav-note">
+    <p>{{ text_wishlist_login_required }}</p>
+    <p>{{ text_wishlist_login_desc }}</p>
   </div>
   {% endif %}
-  <nav class="drawer-nav" aria-label="メインナビゲーション">
-    <ul class="drawer-list">
-      <li><a class="drawer-item" href="{{ home }}"><span class="ico">{{ text_home }}</span><span class="chev">›</span></a></li>
-      {% for item in drawer_menu %}
-      <li><a class="drawer-item" href="{{ item.link }}"><span class="ico">{{ item.title }}</span><span class="chev">›</span></a></li>
-      {% endfor %}
-    </ul>
-  </nav>
+
+  <div class="drawer-sec">{{ text_find_products }}</div>
+  <ul class="drawer-rows">
+    <li class="drawer-accordion">
+      <button type="button" class="drawer-row drawer-cat-toggle" aria-expanded="false">
+        <span class="dr-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></span>
+        <span class="dr-label">{{ text_category }}</span>
+        <span class="dr-plus">+</span>
+      </button>
+      <ul class="drawer-cats">
+        {% for category in categories %}
+        <li><a href="{{ category.href }}">{{ category.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </li>
+    <li><a class="drawer-row" href="{{ manufacturer }}"><span class="dr-label">{{ text_brand_list }}</span><span class="dr-chev">›</span></a></li>
+    <li><a class="drawer-row" href="{{ search_page }}"><span class="dr-label">{{ text_catalog_search }}</span><span class="dr-chev">›</span></a></li>
+  </ul>
+
+  {% if collect %}
+  <div class="drawer-sec">{{ text_featured_section }}</div>
+  <ul class="drawer-rows">
+    <li><a class="drawer-row" href="{{ collect }}"><span class="dr-label">{{ text_featured_list }}</span><span class="dr-chev">›</span></a></li>
+  </ul>
+  {% endif %}
+  </div>
 </aside>
+<script type="text/javascript"><!--
+jQuery(function($) {
+  $('.drawer-cat-toggle').on('click', function() {
+    var open = !$(this).hasClass('is-open');
+
+    $(this).toggleClass('is-open', open).attr('aria-expanded', open ? 'true' : 'false');
+    $(this).closest('.drawer-accordion').find('.drawer-cats').toggleClass('show', open);
+  });
+});
+--></script>

@@ -1540,3 +1540,75 @@ a:hover,a:focus,footer a:hover,footer a:focus{color:var(--link-color,inherit)!im
   .cart-modal-thumb{flex:none;width:100%;height:auto;aspect-ratio:1;padding:24px}
   .cart-modal-actions{flex-direction:column}
 }
+
+/* ===== 移动端（≤767px）首页与头部优化 ===== */
+@media (max-width:767px){
+  .wrap{padding:0 14px}
+
+  /* Header：第一行 logo + 图标，第二行全宽搜索 */
+  .header-main{flex-wrap:wrap;padding:10px 0 12px;row-gap:10px}
+  .header-main .logo{width:132px;height:38px;padding-right:0}
+  .actions{gap:10px;margin-left:auto}
+  .act svg{width:26px;height:26px}
+  .act-account svg{width:24px;height:24px}
+  .act-account{line-height:1}
+  .act-account .act-caret{display:none}
+  .act-label{display:none}
+  .act .badge{top:-8px;right:-10px;width:18px;height:18px;font-size:10px;border-radius:9px}
+  header #search{order:3;flex:1 1 100%;width:100%;height:38px!important;margin:0}
+  header #search input{height:38px;font-size:13px;padding-left:12px}
+  header #search button{width:30px!important;height:30px!important;line-height:30px;margin-right:4px}
+  .cart-panel,.wishlist-panel,.account-panel,.menu-panel{display:none!important}
+
+  /* 顶部链接居中换行 */
+  .top-links{justify-content:center}
+  .top-links li{padding:0 10px}
+
+  /* 分类导航：横向滚动，不换行 */
+  .nav{height:auto;line-height:normal}
+  .nav .wrap{overflow-x:auto;scrollbar-width:none}
+  .nav .wrap::-webkit-scrollbar{display:none}
+  .nav ul{flex-wrap:nowrap}
+  .nav a{height:42px;line-height:42px;padding:0 14px;font-size:13px;white-space:nowrap}
+
+  /* 首页间距与标题 */
+  #common-home #content > *{margin-top:20px}
+  #common-home .featured-section,#common-home .latest-section,#common-home .special-section{padding:18px 0}
+  .widget-title{margin-bottom:12px!important}
+  .widget-title span{font-size:18px!important}
+  .block-module-title{font-size:18px;margin-bottom:12px}
+
+  /* 热门搜索：标题一行、词条横向滚动 */
+  .popular-search{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 0 4px;margin-bottom:20px}
+  .popular-search-title{font-size:14px}
+  .popular-search-list{flex-wrap:nowrap;width:100%;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .popular-search-list::-webkit-scrollbar{display:none}
+  .popular-search-item{white-space:nowrap;padding:6px 12px;font-size:12px}
+
+  /* 商品卡片紧凑化 */
+  #common-home .featured-product .caption,#common-home .latest-product .caption,#common-home .special-product .caption{padding:12px 8px}
+  #common-home .featured-product-name,#common-home .latest-product-name,#common-home .special-product-name{font-size:13px;line-height:1.5;height:3em}
+  #common-home .featured-product-price .price,#common-home .latest-product-price .price,#common-home .special-product-price .price{font-size:14px}
+  #common-home .featured-product-link a,#common-home .latest-product-link a,#common-home .special-product-link a{font-size:12px}
+
+  /* 轮播图：高度随图片比例自适应，单张全宽 */
+  .module-slideshow .swiper-container,.module-slideshow .swiper-slide,.module-slideshow .swiper-slide-active{height:auto}
+  .module-slideshow .swiper-slide img{height:auto;aspect-ratio:1170/513;object-fit:cover}
+  .slideshow-controls{padding:10px 0;gap:12px}
+
+  /* 专题模块紧凑化 */
+  .collect-module{padding:18px 0 4px}
+  .collect-heading{font-size:18px;margin-bottom:12px}
+  .collect-strip{padding:0 34px}
+  .collect-categories{gap:10px}
+  .collect-categories img{height:140px}
+  .collect-strip-prev,.collect-strip-next{width:28px;height:28px}
+}
+
+/* 移动端商品卡片：价格与「詳細を見る」不再挤压，简介隐藏 */
+@media (max-width:767px){
+  #common-home .featured-product-intro{display:none}
+  #common-home .featured-product-footer,#common-home .latest-product-footer,#common-home .special-product-footer{margin-top:6px}
+  #common-home .featured-product-link,#common-home .latest-product-link,#common-home .special-product-link{display:none}
+  #common-home .featured-product-price .price,#common-home .latest-product-price .price,#common-home .special-product-price .price{font-size:14px;white-space:normal}
+}

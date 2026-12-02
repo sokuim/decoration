@@ -173,7 +173,7 @@ class ControllerProductSearch extends Controller {
 
 		$data['products'] = array();
 
-		if (isset($this->request->get['search']) || isset($this->request->get['tag'])) {
+		if (isset($this->request->get['search']) || isset($this->request->get['tag']) || $category_id > 0) {
 			$filter_data = array(
 				'filter_name'         => $search,
 				'filter_tag'          => $tag,

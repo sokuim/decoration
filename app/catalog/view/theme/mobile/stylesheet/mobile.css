@@ -7,36 +7,55 @@
 /* 全站字体 —— 日文字体栈，覆盖 default/stylesheet.css 中 body 的字体 */
 body,.tooltip,.popover{font-family:"游ゴシック体",YuGothic,"Yu Gothic M","游ゴシック Medium","Yu Gothic Medium","ヒラギノ角ゴ ProN W3","Hiragino Kaku Gothic ProN W3",HiraKakuProN-W3,"ヒラギノ角ゴ ProN","Hiragino Kaku Gothic ProN","ヒラギノ角ゴ Pro","Hiragino Kaku Gothic Pro",メイリオ,Meiryo,Osaka,"ＭＳ Ｐゴシック","MS PGothic","Helvetica Neue",HelveticaNeue,Helvetica,Arial,"Segoe UI",sans-serif}
 button,input,select,textarea{font-family:inherit}
-/* 顶部广告 —— 全宽、固定高度、横向平铺 */
-.top-ad{display:block;width:100%;background-repeat:repeat-x;background-position:left center;background-size:auto 100%}
-.hd-contact{background:var(--ink);color:#E9E4DB;font-size:11px;display:flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px}
-.hd-contact .hc-label{color:#C9C2B8}
-.hd-contact a{color:#C9C2B8;text-decoration:none}
-.hd{position:sticky;top:0;z-index:35;background:var(--paper);border-bottom:1px solid var(--line);padding:0}
-.hd-top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;gap:10px}
-.hamb{width:24px;height:22px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;padding:3px 1px;background:none;border:0;flex:none}
-.hamb i{display:block;width:100%;height:2px;background:var(--ink);border-radius:1px}
-.logo{flex:1;text-align:center;font-size:19px;letter-spacing:.02em;color:var(--ink);font-weight:600;line-height:1.1;margin:0}
-.logo small{font-size:11px;color:var(--verm);letter-spacing:.18em;display:block;font-weight:500}
-.logo img{height:30px;width:auto;display:inline-block;vertical-align:middle}
-.cart-btn{position:relative;width:24px;height:24px;display:block;flex:none}
-.cart-btn svg{width:24px;height:24px;stroke:var(--ink)}
-.cart-count{position:absolute;top:-6px;right:-8px;background:var(--verm);color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
-.hd-actions{display:flex;align-items:center;gap:14px;flex:none}
-.hd-search{display:none;width:24px;height:24px;align-items:center;justify-content:center}
-.hd-search svg{width:22px;height:22px;stroke:var(--ink)}
-/* 商品详情页：隐藏顶部搜索框，改为购物车左侧的搜索图标 */
+.hd{position:sticky;top:0;z-index:35;background:#F1EBEB;border-bottom:1px solid #EAE3E3;padding:0}
+.hd-top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px;gap:10px}
+.logo{flex:1;min-width:0;text-align:left;font-size:19px;letter-spacing:.02em;color:var(--ink);font-weight:600;line-height:1.1;margin:0}
+.logo a{display:inline-block;text-decoration:none}
+.logo img{height:34px;width:auto;max-width:100%;display:block}
+.hd-actions{display:flex;align-items:flex-end;gap:18px;flex:none}
+.hd-act{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;color:var(--ink);font-size:11px;line-height:1.2;text-decoration:none;cursor:pointer}
+.hd-act svg{width:24px;height:24px;stroke:var(--ink);fill:none}
+.hd-act:hover,.hd-act:focus{color:var(--ink);text-decoration:none}
+.cart-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:auto;height:auto;flex:none;color:var(--ink);text-decoration:none}
+.cart-btn:hover,.cart-btn:focus{color:var(--ink);text-decoration:none}
+.cart-ico{position:relative;display:block;width:24px;height:24px}
+.cart-ico svg{width:24px;height:24px;stroke:var(--ink)}
+.cart-count{position:absolute;top:-6px;right:-9px;background:var(--verm);color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px;line-height:1}
+.cart-label{font-size:11px;line-height:1.2}
+/* 商品详情页：隐藏顶部搜索框 */
 .product-product .hd #search.search{display:none}
-.product-product .hd-search{display:flex}
 /* 搜索栏 —— 用 #search 提高优先级，覆盖 default/stylesheet.css 的 header #search 规则 */
-#search.search{margin:0 14px 10px;display:flex;align-items:center;gap:8px;background:var(--mist);border:1px solid var(--line);border-radius:22px;padding:9px 14px;height:auto;line-height:normal;width:auto;overflow:hidden}
-#search.search input{border:0;background:none;font-size:13px;color:var(--ink);outline:none;flex:1;width:100%;font-family:inherit;padding:0;box-shadow:none}
+#search.search{margin:8px 12px 12px;display:flex;align-items:stretch;gap:0;background:#fff;border:0;border-radius:4px;padding:0;height:46px;line-height:normal;width:auto;overflow:hidden}
+#search.search .search-cat{position:relative;flex:none;align-self:stretch;width:46px;height:100%;background:#DCD1D1;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;padding:0;border-radius:4px 0 0 4px;color:#4A443F}
+#search.search .search-cat svg{width:14px;height:14px;stroke:currentColor;pointer-events:none}
+#search.search .search-cat.is-open{background:#9E443B;color:#fff}
+/* 搜索分类下拉面板 */
+.search-cat-panel{position:absolute;left:0;right:0;top:100%;display:block;background:#fff;z-index:36;max-height:70vh;overflow-y:auto;box-shadow:0 6px 12px rgba(33,29,24,.08);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+.search-cat-panel.show{opacity:1;visibility:visible}
+.search-cat-panel ul{list-style:none;margin:0;padding:0}
+.search-cat-panel li{border-bottom:1px solid #F0EDED}
+.search-cat-panel li:last-child{border-bottom:0}
+.search-cat-item{display:block;width:100%;padding:13px 16px;border:0;background:#fff;text-align:left;font-family:inherit;font-size:14px;line-height:1.4;color:#313131;cursor:pointer}
+.search-cat-item.is-active{background:#DCD1D1}
+#search.search input{border:0;background:#fff;font-size:14px;color:var(--ink);outline:none;flex:1;min-width:0;width:auto;font-family:inherit;padding:0 10px;box-shadow:none;height:100%;border-radius:0}
 #search.search input::placeholder{color:#B7B0A8}
-#search.search .search-go{position:static;right:auto;top:auto;z-index:auto;background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:center;flex:none;width:auto;height:auto;box-shadow:none}
-#search.search .search-go svg{width:16px;height:16px;stroke:var(--slate)}
+#search.search .search-go{position:static;right:auto;top:auto;z-index:auto;background:#F1EBEB;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;align-self:center;width:38px;height:38px;margin:0 4px 0 0;border-radius:3px;box-shadow:none}
+#search.search .search-go svg{width:20px;height:20px;stroke:var(--ink)}
+/* 分类导航条 —— 与 Web 端一致，移动端横向滚动 */
+.hd-nav{position:relative;display:flex;align-items:center;height:48px;background:#313131;overflow:hidden}
+.hd-nav-scroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hd-nav-scroll::-webkit-scrollbar{display:none}
+.hd-nav-scroll ul{display:flex;flex-wrap:nowrap;list-style:none;margin:0;padding:0}
+.hd-nav-scroll li{position:relative;flex:none;display:flex}
+.hd-nav-scroll a{display:flex;align-items:center;height:48px;padding:0 16px;font-size:14px;font-weight:500;line-height:1;color:#fff;white-space:nowrap;text-decoration:none}
+.hd-nav-scroll a:hover,.hd-nav-scroll a:focus{color:#fff;text-decoration:none}
+.hd-nav-arrow{position:absolute;top:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:center;width:40px;padding:0;border:0;background:transparent;color:#fff;cursor:pointer}
+.hd-nav-prev{left:0;background:linear-gradient(90deg,#313131 45%,rgba(49,49,49,0))}
+.hd-nav-next{right:0;background:linear-gradient(270deg,#313131 45%,rgba(49,49,49,0))}
+.hd-nav-arrow svg{width:18px;height:18px;fill:none;stroke:currentColor}
 
 /* 整站色调 —— 对齐 docs/ui 调色板 */
-body{background-color:#E7E2D9!important;color:#211D18!important;padding-bottom:60px}
+body{background-color:#FFFFFF!important;color:#211D18!important;padding-bottom:60px}
 /* 最外层 .container 内外间距归零 —— 移动端全宽布局 */
 .container{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
 /* 抵消 .row 的 -15px 负边距，避免横向溢出（会导致 header/tabbar 定位错乱） */
@@ -59,6 +78,11 @@ footer.foot .copy{margin-top:10px;color:#A39B91}
 /* 轮播图位于列容器内（列自带 15px 内边距），用负边距抵消做到左右贴边 */
 .container .swiper-viewport.module-slideshow{margin-left:-15px!important;margin-right:-15px!important}
 .module-slideshow .swiper-slide img{border-radius:0!important;display:block;width:100%}
+/* 首页轮播图：全宽、固定高度，图片裁切填充 */
+.module-slideshow .swiper-container,
+.module-slideshow .swiper-container .swiper-slide,
+.module-slideshow .swiper-container .swiper-slide img{width:100%;height:180px}
+.module-slideshow .swiper-container .swiper-slide img{object-fit:cover}
 
 /* 首页模块标题 —— 对齐 UI 的 .sec 标题（无背景、无横线、左对齐） */
 .widget-title{text-align:left!important;margin:0 0 18px!important;height:auto!important;line-height:1.3!important;color:#211D18!important;border-bottom:none!important}
@@ -74,24 +98,39 @@ footer.foot .copy{margin-top:10px;color:#A39B91}
 .module-block .block-item img{display:block;width:70%;aspect-ratio:1/1;object-fit:cover;border-radius:50%;margin:0 auto;background:var(--mist)}
 .module-block .block-title{margin-top:6px;font-size:11px;line-height:1.3;color:var(--ink)}
 
-/* drawer 抽屉菜单 —— 对齐 docs/ui/mobile 原型 */
+/* drawer 抽屉菜单 —— 对齐参考截图 */
 .overlay{position:fixed;inset:0;background:rgba(33,29,24,.45);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:40}
 .overlay.show{opacity:1;visibility:visible}
-.drawer{position:fixed;top:0;left:0;bottom:0;width:85%;max-width:340px;background:var(--paper);z-index:50;transform:translateX(-102%);transition:transform .28s cubic-bezier(.4,0,.2,1);overflow-y:auto;box-shadow:0 0 40px rgba(33,29,24,.25)}
-.drawer.show{transform:translateX(0)}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}
-.drawer-head .logo{flex:none;text-align:left}
-.drawer-head .logo img{height:24px;width:auto;display:inline-block;vertical-align:middle}
-.drawer-close{width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--slate);background:none;border:0;font-size:22px;line-height:1;flex:none}
-.drawer-auth{display:flex;gap:10px;padding:16px}
-.drawer-auth a{flex:1;text-align:center;font-size:13px;font-weight:700;padding:10px 0;border-radius:8px;text-decoration:none}
-.drawer-auth .login{background:var(--verm);color:#fff}
-.drawer-auth .reg{border:1px solid var(--line);color:var(--ink)}
-.drawer-sec{padding:12px 16px 4px;font-size:11px;letter-spacing:.14em;color:var(--slate);font-weight:700}
-.drawer-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.drawer-item{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink);text-decoration:none;cursor:pointer}
-.drawer-item .ico{display:flex;align-items:center;gap:12px}
-.drawer-item .chev{color:var(--slate)}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:100vw;max-width:100vw;background:var(--paper);z-index:50;opacity:0;pointer-events:none;transform:translateY(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1),opacity .28s ease;overflow:hidden;display:flex;flex-direction:column}
+.drawer.show{display:flex!important;opacity:1;pointer-events:auto;transform:translateY(0)}
+.drawer-head{flex:none;display:flex;justify-content:flex-end;padding:12px 14px 10px;background:var(--paper)}
+.drawer-close{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;background:none;border:0;cursor:pointer;color:var(--ink);font-size:11px;line-height:1.2}
+.drawer-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.drawer-close svg{width:22px;height:22px;stroke:currentColor}
+.drawer-rows{list-style:none;margin:0;padding:0}
+.drawer-row{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;padding:14px 16px;border:0;border-bottom:1px solid #EAE4E4;background:#fff;color:var(--ink);font-family:inherit;font-size:14px;line-height:1.4;text-align:left;text-decoration:none;cursor:pointer}
+.drawer-row:hover,.drawer-row:focus{color:var(--ink);text-decoration:none}
+.drawer-row .dr-ico{display:flex;align-items:center;justify-content:center;width:22px;flex:none}
+.drawer-row .dr-ico svg{width:20px;height:20px;stroke:var(--ink);fill:none}
+.drawer-row .dr-label{flex:1;min-width:0}
+.drawer-row .dr-chev{flex:none;margin-left:auto;color:#8C857D;font-size:18px;line-height:1}
+.drawer-row .dr-plus{margin-left:auto;color:var(--ink);font-size:20px;font-weight:300;line-height:1;transition:transform .2s}
+.drawer-cat-toggle.is-open .dr-plus{transform:rotate(45deg)}
+.drawer-sec{padding:10px 16px;background:#F1EBEB;font-size:13px;font-weight:600;color:var(--ink);line-height:1.4}
+.drawer-recent{padding:14px 16px 12px;border-bottom:1px solid #EAE4E4}
+.drawer-sub{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+.drawer-sub svg{width:18px;height:18px;stroke:var(--ink)}
+.drawer-recent-scroll{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.drawer-recent-scroll::-webkit-scrollbar{display:none}
+.drawer-recent-scroll a{flex:none;width:96px;height:96px;background:#F6F4EF;overflow:hidden}
+.drawer-recent-scroll img{display:block;width:100%;height:100%;object-fit:cover}
+.drawer-fav-note{padding:14px 16px 16px;border-bottom:1px solid #EAE4E4}
+.drawer-fav-note p{margin:0 0 10px;font-size:13px;line-height:1.7;color:var(--ink)}
+.drawer-fav-note p:last-child{margin:0;color:#5F5952}
+.drawer-cats{display:none;list-style:none;margin:0;padding:0;background:#FAF8F5}
+.drawer-cats.show{display:block}
+.drawer-cats a{display:block;padding:12px 16px 12px 50px;border-bottom:1px solid #F0EDED;font-size:13.5px;color:var(--ink);text-decoration:none}
+.drawer-cats a:hover{background:#F3EFEA}
 
 /* tabbar 底部导航 —— 对齐 docs/ui/mobile 原型 .bnav */
 .bnav{position:fixed;bottom:0;left:0;right:0;width:100%;display:flex;background:var(--paper);border-top:1px solid var(--line);z-index:30}
@@ -880,9 +919,9 @@ footer.foot .copy{margin-top:10px;color:#A39B91}
 .section-header h2{margin:0;font-size:22px;font-weight:700;line-height:1.3;color:var(--ink)}
 .more-link{flex-shrink:0;margin-left:16px;font-size:13px;font-weight:600;line-height:1.3;color:var(--verm);text-decoration:none;white-space:nowrap}
 .more-link:hover{color:var(--verm-deep);text-decoration:underline}
-ul.product-grid{list-style:none;margin:0 -15px;padding:0}
-ul.product-grid:before,ul.product-grid:after{content:" ";display:table}
-ul.product-grid:after{clear:both}
+ul.product-grid{list-style:none;margin:0 -15px;padding:0;display:flex;flex-wrap:wrap}
+ul.product-grid:before,ul.product-grid:after{display:none}
+ul.product-grid .product-layout{float:none}
 @media (max-width:768px){
   ul.product-grid .product-layout.col-xs-6:nth-child(2n+1){padding-right:7.5px}
   ul.product-grid .product-layout.col-xs-6:nth-child(2n+2){padding-left:7.5px}
@@ -936,3 +975,47 @@ ul.product-grid:after{clear:both}
 .info-card .info-body h3{font-size:15px;font-weight:700;margin:18px 0 8px}
 .info-card .info-body a{color:var(--verm)}
 .info-card .info-body ul,.info-card .info-body ol{margin:0 0 12px;padding-left:20px}
+
+/* 专题模块（collect）—— 移动端布局 */
+.collect-module{padding:16px 0 4px}
+.collect-heading{margin:0 0 14px;font-size:18px;font-weight:700;text-align:center;color:var(--ink)}
+.collect-tabs{margin:0 0 14px}
+.collect-tabs ul{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;list-style:none;margin:0;padding:0}
+.collect-tabs li{display:flex}
+.collect-tab{padding:8px 18px;border:1px solid #E3D9C8;border-radius:20px;background:#fff;font-family:inherit;font-size:13px;color:#5B4636;cursor:pointer}
+.collect-tab.is-active{background:#EADFCA;border-color:#EADFCA;color:#5B4636;font-weight:600}
+.collect-pane{display:none}
+.collect-pane.is-active{display:block}
+.collect-strip{position:relative;padding:0 24px}
+.collect-categories{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;list-style:none;margin:0;padding:0}
+.collect-categories li{min-width:0}
+.collect-categories a{display:block;text-decoration:none}
+.collect-categories img{display:block;width:100%;height:140px;object-fit:cover;border:1px solid #E6E1D8;background:#fff}
+.collect-strip-prev,.collect-strip-next{position:absolute;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:26px;height:36px;padding:0;border:0;background:transparent;color:#9A948B;z-index:2}
+.collect-strip-prev{left:0}
+.collect-strip-next{right:0}
+.collect-strip-prev svg,.collect-strip-next svg{width:18px;height:18px;stroke:currentColor}
+.collect-more{margin-top:12px;text-align:right}
+.collect-more a{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--ink);text-decoration:none}
+.collect-more a svg{width:13px;height:13px;stroke:currentColor}
+
+/* 文章模块（article）—— 移动端两列 */
+.article-module-section{padding:18px 0;background:#ecf1f0}
+.article-module-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.article-module-card{display:flex;flex-direction:column;background:var(--paper);border:1px solid #EAE4DA;border-radius:12px;overflow:hidden;text-decoration:none}
+.article-module-thumb{aspect-ratio:16/9;background:var(--mist);overflow:hidden}
+.article-module-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.article-module-body{padding:10px 12px 12px;display:flex;flex-direction:column;flex:1}
+.article-module-date{font-size:11px;color:var(--slate);margin-bottom:4px}
+.article-module-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:3.2em;margin:0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink)}
+.article-module-more{margin-top:12px;text-align:right}
+.article-module-more a{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--ink);text-decoration:none}
+.article-module-more a svg{width:13px;height:13px;stroke:currentColor}
+.article-module-section .section-header{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+.article-module-section .section-header h2{margin:0;font-size:18px;font-weight:700;color:var(--ink)}
+
+/* 首页商品模块：与 Web 端一致，不显示商品评级 */
+#common-home .product-section .product-thumb .rating{display:none}
+/* 首页商品模块：商品名称最多显示两行 */
+#common-home .product-section .product-thumb .product-name{height:auto;margin:0 0 8px;white-space:normal;overflow:visible;text-overflow:clip}
+#common-home .product-section .product-thumb .product-name a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;height:3em;line-height:1.5;text-overflow:clip}
