@@ -1,7 +1,7 @@
 <?php
 //made by bestshop24h.com,support email:support@bestshop24h.com  or 95672639@qq.com
 // Heading
-$_['heading_title']      = '会員情報';
+$_['heading_title']      = 'マイページ';
 
 // Text
 $_['text_account']       = '会員情報';

@@ -1,0 +1,476 @@
+{{ header }}
+<div class="container">
+  <div class="row">
+    <div id="content" class="col-sm-12">{{ content_top }}
+      <div class="login-page register-page">
+        <a class="logo login-logo" href="{{ home }}"><img src="{{ transparent_logo ? transparent_logo : logo }}" alt="{{ name }}" /></a>
+        {{ include(helper.template('_partial/account/register_steps')) }}
+        <h2 class="register-title">{{ heading_title_step }}</h2>
+        <p class="register-lead">{{ text_step2_desc }}</p>
+        <p class="register-note">{{ text_step1_ssl }}</p>
+        {% if error_warning %}
+        <div class="alert alert-danger login-alert"><i class="fa fa-exclamation-triangle"></i><span>{{ error_warning }}</span></div>
+        {% endif %}
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" class="form-card register-form-card">
+          <div id="account">
+            <div class="field form-group" style="display: {% if customer_groups|length > 1 %} block {% else %} none {% endif %};">
+              <label>{{ entry_customer_group }}</label>
+              {% for customer_group in customer_groups %}
+              <div class="radio">
+                <label>
+                  <input type="radio" name="customer_group_id" value="{{ customer_group.customer_group_id }}"{% if customer_group.customer_group_id == customer_group_id %} checked="checked"{% endif %} />
+                  {{ customer_group.name }}</label>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="field form-group">
+              <label>{{ text_name }} <span class="req">{{ text_required_mark }}</span></label>
+              <div class="row2">
+                <div class="register-name-field">
+                  <input type="text" name="lastname" value="{{ lastname }}" placeholder="{{ placeholder_lastname }}" id="input-lastname" class="input" />
+                  <div class="register-email-tip register-name-tip" hidden>{{ text_name_tip }}</div>
+                </div>
+                <div class="register-name-field">
+                  <input type="text" name="firstname" value="{{ firstname }}" placeholder="{{ placeholder_firstname }}" id="input-firstname" class="input" />
+                  <div class="register-email-tip register-name-tip" hidden>{{ text_name_tip }}</div>
+                </div>
+              </div>
+              {% if error_lastname %}
+              <div class="text-danger">{{ error_lastname }}</div>
+              {% endif %}
+              {% if error_firstname %}
+              <div class="text-danger">{{ error_firstname }}</div>
+              {% endif %}
+            </div>
+            <div class="field form-group">
+              <label>{{ text_kana }} <span class="req">{{ text_required_mark }}</span></label>
+              <div class="row2">
+                <div class="register-name-field">
+                  <input type="text" name="lastname_kana" value="{{ lastname_kana }}" placeholder="{{ placeholder_lastname_kana }}" id="input-lastname_kana" class="input" />
+                  <div class="register-email-tip register-name-tip" hidden>{{ text_kana_tip }}</div>
+                </div>
+                <div class="register-name-field">
+                  <input type="text" name="firstname_kana" value="{{ firstname_kana }}" placeholder="{{ placeholder_firstname_kana }}" id="input-firstname_kana" class="input" />
+                  <div class="register-email-tip register-name-tip" hidden>{{ text_kana_tip }}</div>
+                </div>
+              </div>
+              {% if error_lastname_kana %}
+              <div class="text-danger">{{ error_lastname_kana }}</div>
+              {% endif %}
+              {% if error_firstname_kana %}
+              <div class="text-danger">{{ error_firstname_kana }}</div>
+              {% endif %}
+            </div>
+            <div class="field form-group">
+              <label>{{ entry_email }}</label>
+              <div class="register-static">{{ email }}</div>
+            </div>
+            <div class="field form-group">
+              <label>{{ entry_telephone }} <span class="req">{{ text_required_mark }}</span></label>
+              <div class="segs">
+                <div class="register-tel-field">
+                  <input type="text" name="telephone_1" value="{{ telephone_1 }}" placeholder="0X" id="input-telephone-1" class="input" maxlength="6" />
+                  <div class="register-email-tip register-name-tip" hidden>{{ text_tel1_tip }}</div>
+                </div>
+                <span class="sep">−</span>
+                <div class="register-tel-field">
+                  <input type="text" name="telephone_2" value="{{ telephone_2 }}" placeholder="XXXX" id="input-telephone-2" class="input" maxlength="4" />
+                  <div class="register-email-tip register-name-tip" hidden>{{ text_tel23_tip }}</div>
+                </div>
+                <span class="sep">−</span>
+                <div class="register-tel-field">
+                  <input type="text" name="telephone_3" value="{{ telephone_3 }}" placeholder="XXXX" id="input-telephone-3" class="input" maxlength="4" />
+                  <div class="register-email-tip register-name-tip" hidden>{{ text_tel23_tip }}</div>
+                </div>
+              </div>
+              {% if error_telephone %}
+              <div class="text-danger">{{ error_telephone }}</div>
+              {% endif %}
+            </div>
+            {% for custom_field in custom_fields %}
+            {% if custom_field.type == 'select' %}
+            <div id="custom-field{{ custom_field.custom_field_id }}" class="field form-group custom-field" data-sort="{{ custom_field.sort_order }}">
+              <label for="input-custom-field{{ custom_field.custom_field_id }}">{{ custom_field.name }}</label>
+              <select name="custom_field[{{ custom_field.location }}][{{ custom_field.custom_field_id }}]" id="input-custom-field{{ custom_field.custom_field_id }}" class="select">
+                <option value="">{{ text_select }}</option>
+                {% for custom_field_value in custom_field.custom_field_value %}
+                {% if register_custom_field[custom_field.location][custom_field.custom_field_id] and custom_field_value.custom_field_value_id == register_custom_field[custom_field.custom_field_id] %}
+                <option value="{{ custom_field_value.custom_field_value_id }}" selected="selected">{{ custom_field_value.name }}</option>
+                {% else %}
+                <option value="{{ custom_field_value.custom_field_value_id }}">{{ custom_field_value.name }}</option>
+                {% endif %}
+                {% endfor %}
+              </select>
+              {% if error_custom_field[custom_field.custom_field_id] %}
+              <div class="text-danger">{{ error_custom_field[custom_field.custom_field_id] }}</div>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% if custom_field.type == 'radio' %}
+            <div id="custom-field{{ custom_field.custom_field_id }}" class="field form-group custom-field" data-sort="{{ custom_field.sort_order }}">
+              <label>{{ custom_field.name }}</label>
+              {% for custom_field_value in custom_field.custom_field_value %}
+              <label class="radio-inline">
+                {% if register_custom_field[custom_field.custom_field_id] and custom_field_value.custom_field_value_id == register_custom_field[custom_field.custom_field_id] %}
+                <input type="radio" name="custom_field[{{ custom_field.location }}][{{ custom_field.custom_field_id }}]" value="{{ custom_field_value.custom_field_value_id }}" checked="checked" />
+                {% else %}
+                <input type="radio" name="custom_field[{{ custom_field.location }}][{{ custom_field.custom_field_id }}]" value="{{ custom_field_value.custom_field_value_id }}" />
+                {% endif %}
+                {{ custom_field_value.name }}
+              </label>
+              {% endfor %}
+              {% if error_custom_field[custom_field.custom_field_id] %}
+              <div class="text-danger">{{ error_custom_field[custom_field.custom_field_id] }}</div>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% if custom_field.type == 'checkbox' %}
+            <div id="custom-field{{ custom_field.custom_field_id }}" class="field form-group custom-field" data-sort="{{ custom_field.sort_order }}">
+              <label>{{ custom_field.name }}</label>
+              {% for custom_field_value in custom_field.custom_field_value %}
+              <label class="checkbox-inline">
+                {% if register_custom_field[custom_field.custom_field_id] and custom_field_value.custom_field_value_id in register_custom_field[custom_field.custom_field_id] %}
+                <input type="checkbox" name="custom_field[{{ custom_field.location }}][{{ custom_field.custom_field_id }}][]" value="{{ custom_field_value.custom_field_value_id }}" checked="checked" />
+                {% else %}
+                <input type="checkbox" name="custom_field[{{ custom_field.location }}][{{ custom_field.custom_field_id }}][]" value="{{ custom_field_value.custom_field_value_id }}" />
+                {% endif %}
+                {{ custom_field_value.name }}
+              </label>
+              {% endfor %}
+              {% if error_custom_field[custom_field.custom_field_id] %}
+              <div class="text-danger">{{ error_custom_field[custom_field.custom_field_id] }}</div>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% if custom_field.type == 'text' %}
+            <div id="custom-field{{ custom_field.custom_field_id }}" class="field form-group custom-field" data-sort="{{ custom_field.sort_order }}">
+              <label for="input-custom-field{{ custom_field.custom_field_id }}">{{ custom_field.name }}</label>
+              <input type="text" name="custom_field[{{ custom_field.location }}][{{ custom_field.custom_field_id }}]" value="{% if register_custom_field[custom_field.custom_field_id] %}{{ register_custom_field[custom_field.custom_field_id] }}{% else %}{{ custom_field.value }}{% endif %}" placeholder="{{ custom_field.name }}" id="input-custom-field{{ custom_field.custom_field_id }}" class="input" />
+              {% if error_custom_field[custom_field.custom_field_id] %}
+              <div class="text-danger">{{ error_custom_field[custom_field.custom_field_id] }}</div>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% if custom_field.type == 'textarea' %}
+            <div id="custom-field{{ custom_field.custom_field_id }}" class="field form-group custom-field" data-sort="{{ custom_field.sort_order }}">
+              <label for="input-custom-field{{ custom_field.custom_field_id }}">{{ custom_field.name }}</label>
+              <textarea name="custom_field[{{ custom_field.location }}][{{ custom_field.custom_field_id }}]" rows="5" placeholder="{{ custom_field.name }}" id="input-custom-field{{ custom_field.custom_field_id }}" class="input">{% if register_custom_field[custom_field.custom_field_id] %}{{ register_custom_field[custom_field.custom_field_id] }}{% else %}{{ custom_field.value }}{% endif %}</textarea>
+              {% if error_custom_field[custom_field.custom_field_id] %}
+              <div class="text-danger">{{ error_custom_field[custom_field.custom_field_id] }}</div>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% if custom_field.type == 'file' %}
+            <div id="custom-field{{ custom_field.custom_field_id }}" class="field form-group custom-field" data-sort="{{ custom_field.sort_order }}">
+              <label>{{ custom_field.name }}</label>
+              <button type="button" id="button-custom-field{{ custom_field.custom_field_id }}" data-loading-text="{{ text_loading }}" class="addr-btn"><i class="fa fa-upload"></i> {{ button_upload }}</button>
+              <input type="hidden" name="custom_field[{{ custom_field.location }}][{{ custom_field.custom_field_id }}]" value="{% if register_custom_field[custom_field.custom_field_id] %}  {{ register_custom_field[custom_field.custom_field_id] }} {% endif %}" />
+              {% if error_custom_field[custom_field.custom_field_id] %}
+              <div class="text-danger">{{ error_custom_field[custom_field.custom_field_id] }}</div>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% if custom_field.type == 'date' %}
+            <div id="custom-field{{ custom_field.custom_field_id }}" class="field form-group custom-field" data-sort="{{ custom_field.sort_order }}">
+              <label for="input-custom-field{{ custom_field.custom_field_id }}">{{ custom_field.name }}</label>
+              <div class="input-group date">
+                <input type="text" name="custom_field[{{ custom_field.location }}][{{ custom_field.custom_field_id }}]" value="{% if register_custom_field[custom_field.custom_field_id] %}{{ register_custom_field[custom_field.custom_field_id] }}{% else %}{{ custom_field.value }}{% endif %}" placeholder="{{ custom_field.name }}" data-date-format="YYYY-MM-DD" id="input-custom-field{{ custom_field.custom_field_id }}" class="input" />
+                <div class="input-group-btn"><button type="button" class="addr-btn"><i class="fa fa-calendar"></i></button></div>
+              </div>
+              {% if error_custom_field[custom_field.custom_field_id] %}
+              <div class="text-danger">{{ error_custom_field[custom_field.custom_field_id] }}</div>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% if custom_field.type == 'time' %}
+            <div id="custom-field{{ custom_field.custom_field_id }}" class="field form-group custom-field" data-sort="{{ custom_field.sort_order }}">
+              <label for="input-custom-field{{ custom_field.custom_field_id }}">{{ custom_field.name }}</label>
+              <div class="input-group time">
+                <input type="text" name="custom_field[{{ custom_field.location }}][{{ custom_field.custom_field_id }}]" value="{% if register_custom_field[custom_field.custom_field_id] %}{{ register_custom_field[custom_field.custom_field_id] }}{% else %}{{ custom_field.value }}{% endif %}" placeholder="{{ custom_field.name }}" data-date-format="HH:mm" id="input-custom-field{{ custom_field.custom_field_id }}" class="input" />
+                <div class="input-group-btn"><button type="button" class="addr-btn"><i class="fa fa-calendar"></i></button></div>
+              </div>
+              {% if error_custom_field[custom_field.custom_field_id] %}
+              <div class="text-danger">{{ error_custom_field[custom_field.custom_field_id] }}</div>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% if custom_field.type == 'datetime' %}
+            <div id="custom-field{{ custom_field.custom_field_id }}" class="field form-group custom-field" data-sort="{{ custom_field.sort_order }}">
+              <label for="input-custom-field{{ custom_field.custom_field_id }}">{{ custom_field.name }}</label>
+              <div class="input-group datetime">
+                <input type="text" name="custom_field[{{ custom_field.location }}][{{ custom_field.custom_field_id }}]" value="{% if register_custom_field[custom_field.custom_field_id] %}{{ register_custom_field[custom_field.custom_field_id] }}{% else %}{{ custom_field.value }}{% endif %}" placeholder="{{ custom_field.name }}" data-date-format="YYYY-MM-DD HH:mm" id="input-custom-field{{ custom_field.custom_field_id }}" class="input" />
+                <div class="input-group-btn"><button type="button" class="addr-btn"><i class="fa fa-calendar"></i></button></div>
+              </div>
+              {% if error_custom_field[custom_field.custom_field_id] %}
+              <div class="text-danger">{{ error_custom_field[custom_field.custom_field_id] }}</div>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+          <div class="field form-group">
+            <label for="input-password">{{ entry_password }} <span class="req">{{ text_required_mark }}</span></label>
+            <div class="register-password-field">
+              <input type="password" name="password" value="{{ password }}" placeholder="{{ entry_password }}" id="input-password" class="input" />
+              <button type="button" class="register-password-toggle" data-target="input-password" aria-label="パスワードを表示"><i class="fa fa-eye-slash" aria-hidden="true"></i></button>
+              <div class="register-email-tip register-name-tip" hidden>{{ text_password_tip }}</div>
+            </div>
+            {% if error_password %}
+            <div class="text-danger">{{ error_password }}</div>
+            {% endif %}
+          </div>
+          <div class="field form-group">
+            <label for="input-confirm">{{ entry_confirm }} <span class="req">{{ text_required_mark }}</span></label>
+            <div class="register-password-field">
+              <input type="password" name="confirm" value="{{ confirm }}" placeholder="{{ entry_confirm }}" id="input-confirm" class="input" />
+              <button type="button" class="register-password-toggle" data-target="input-confirm" aria-label="パスワードを表示"><i class="fa fa-eye-slash" aria-hidden="true"></i></button>
+              <div class="register-email-tip register-name-tip" hidden>{{ text_confirm_tip }}</div>
+            </div>
+            {% if error_confirm %}
+            <div class="text-danger">{{ error_confirm }}</div>
+            {% endif %}
+          </div>
+          {{ captcha }}
+          <div class="field form-group newsletter-wrapper">
+            <label class="radio-inline p-0">
+              <span class="checkbox-plus">
+                <input type="checkbox" name="newsletter" id="input-newsletter" value="1" {{ newsletter ? 'checked="checked"' }} />
+                <label for="input-newsletter"></label>
+              </span>
+              {{ entry_newsletter }}
+            </label>
+          </div>
+          <div class="register-actions">
+            <a class="register-btn register-btn-back" href="{{ back }}">{{ button_back }}</a>
+            <button type="submit" class="register-btn register-btn-primary" disabled="disabled">{{ button_next }}</button>
+          </div>
+        </form>
+      </div>
+      {{ content_bottom }}
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#account .form-group[data-sort]').detach().each(function() {
+  if ($(this).attr('data-sort') >= 0 && $(this).attr('data-sort') <= $('#account .form-group').length) {
+    $('#account .form-group').eq($(this).attr('data-sort')).before(this);
+  }
+
+  if ($(this).attr('data-sort') > $('#account .form-group').length) {
+    $('#account .form-group:last').after(this);
+  }
+
+  if ($(this).attr('data-sort') == $('#account .form-group').length) {
+    $('#account .form-group:last').after(this);
+  }
+
+  if ($(this).attr('data-sort') < -$('#account .form-group').length) {
+    $('#account .form-group:first').before(this);
+  }
+});
+
+$('input[name=\'customer_group_id\']').on('change', function() {
+  $.ajax({
+    url: 'index.php?route=account/register/customfield&customer_group_id=' + this.value,
+    dataType: 'json',
+    success: function(json) {
+      $('.custom-field').hide();
+      $('.custom-field').removeClass('required');
+
+      for (i = 0; i < json.length; i++) {
+        custom_field = json[i];
+
+        $('#custom-field' + custom_field['custom_field_id']).show();
+
+        if (custom_field['required']) {
+          $('#custom-field' + custom_field['custom_field_id']).addClass('required');
+        }
+      }
+    },
+    error: function(xhr, ajaxOptions, thrownError) {
+      alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+    }
+  });
+});
+
+$('input[name=\'customer_group_id\']:checked').trigger('change');
+//--></script>
+<script type="text/javascript"><!--
+$('button[id^=\'button-custom-field\']').on('click', function() {
+  var element = this;
+
+  $('#form-upload').remove();
+
+  $('body').prepend('<form enctype="multipart/form-data" id="form-upload" style="display: none;"><input type="file" name="file" /></form>');
+
+  $('#form-upload input[name=\'file\']').trigger('click');
+
+  if (typeof timer != 'undefined') {
+      clearInterval(timer);
+  }
+
+  timer = setInterval(function() {
+    if ($('#form-upload input[name=\'file\']').val() != '') {
+      clearInterval(timer);
+
+      $.ajax({
+        url: 'index.php?route=tool/upload',
+        type: 'post',
+        dataType: 'json',
+        data: new FormData($('#form-upload')[0]),
+        cache: false,
+        contentType: false,
+        processData: false,
+        beforeSend: function() {
+          $(element).button('loading');
+        },
+        complete: function() {
+          $(element).button('reset');
+        },
+        success: function(json) {
+          $(element).parent().find('.text-danger').remove();
+
+          if (json['error']) {
+            $(element).parent().find('input').after('<div class="text-danger">' + json['error'] + '</div>');
+          }
+
+          if (json['success']) {
+            alert(json['success']);
+
+            $(element).parent().find('input').val(json['code']);
+          }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+          alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+      });
+    }
+  }, 500);
+});
+//--></script>
+<script type="text/javascript"><!--
+$('.date').datetimepicker({
+  language: '{{ datepicker }}',
+  pickTime: false
+});
+
+$('.time').datetimepicker({
+  language: '{{ datepicker }}',
+  pickDate: false
+});
+
+$('.datetime').datetimepicker({
+  language: '{{ datepicker }}',
+  pickDate: true,
+  pickTime: true
+});
+//--></script>
+<script type="text/javascript"><!--
+// 必填项全部通过校验前，禁用「確認画面に進む」按钮
+(function($) {
+  var $form = $('.register-form-card');
+  var $btn = $form.find('.register-btn-primary');
+
+  function toHalfDigits(value) {
+    return String(value).replace(/[０-９]/g, function(ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    });
+  }
+
+  // フリガナ：全角カタカナ12文字以内
+  function isKatakana(value) {
+    return value.length >= 1 && value.length <= 12 && /^[\u30A1-\u30F6\u30FC]+$/.test(value);
+  }
+
+  // お名前：全角5文字以内
+  function isName(value) {
+    return value.length >= 1 && value.length <= 5 && !/[\x00-\x7F]/.test(value);
+  }
+
+  // パスワード：半角英数字・記号8～20文字
+  function isPassword(value) {
+    return /^[\x21-\x7E]{8,20}$/.test(value);
+  }
+
+  function customFieldsValid() {
+    var valid = true;
+
+    $form.find('.custom-field.required').each(function() {
+      var $field = $(this);
+
+      if ($field.find('input[type="radio"], input[type="checkbox"]').length) {
+        valid = valid && $field.find('input:checked').length > 0;
+      } else {
+        valid = valid && $.trim($field.find('input, select, textarea').first().val() || '') !== '';
+      }
+    });
+
+    return valid;
+  }
+
+  function updateButton() {
+    var lastname = $.trim($('#input-lastname').val());
+    var firstname = $.trim($('#input-firstname').val());
+    var lastnameKana = $.trim($('#input-lastname_kana').val());
+    var firstnameKana = $.trim($('#input-firstname_kana').val());
+    var tel1 = toHalfDigits($.trim($('#input-telephone-1').val()));
+    var tel2 = toHalfDigits($.trim($('#input-telephone-2').val()));
+    var tel3 = toHalfDigits($.trim($('#input-telephone-3').val()));
+    var password = $('#input-password').val() || '';
+    var confirm = $('#input-confirm').val() || '';
+
+    var valid = isName(lastname) && isName(firstname) &&
+      isKatakana(lastnameKana) && isKatakana(firstnameKana) &&
+      /^\d{2,6}$/.test(tel1) && /^\d{4}$/.test(tel2) && /^\d{4}$/.test(tel3) &&
+      isPassword(password) &&
+      confirm === password &&
+      customFieldsValid();
+
+    $btn.prop('disabled', !valid);
+  }
+
+  // 姓名/フリガナ输入框：聚焦或内容不符合要求时显示提示
+  function bindTip(selector, validator) {
+    $form.find(selector).on('focus', function() {
+      $(this).siblings('.register-name-tip').prop('hidden', false);
+    }).on('blur', function() {
+      $(this).siblings('.register-name-tip').prop('hidden', true);
+    }).on('input', function() {
+      $(this).siblings('.register-name-tip').prop('hidden', validator($.trim(this.value)));
+    });
+  }
+
+  bindTip('#input-lastname, #input-firstname', isName);
+  bindTip('#input-lastname_kana, #input-firstname_kana', isKatakana);
+  bindTip('#input-password', isPassword);
+  // 電話番号（第一段）：半角数字6文字以内
+  bindTip('#input-telephone-1', function(value) {
+    return /^\d{2,6}$/.test(toHalfDigits(value));
+  });
+  // 電話番号（第二・三段）：半角数字4文字
+  bindTip('#input-telephone-2, #input-telephone-3', function(value) {
+    return /^\d{4}$/.test(toHalfDigits(value));
+  });
+  // 確認用パスワード：入力値がパスワードと一致したら提示を隠す
+  bindTip('#input-confirm', function(value) {
+    return value.length > 0 && value === $('#input-password').val();
+  });
+
+  // 密码显示/隐藏切换
+  $form.on('click', '.register-password-toggle', function() {
+    var $toggle = $(this);
+    var $input = $('#' + $toggle.attr('data-target'));
+    var show = $input.attr('type') === 'password';
+
+    $input.attr('type', show ? 'text' : 'password');
+    $toggle.find('i').toggleClass('fa-eye', show).toggleClass('fa-eye-slash', !show);
+    $toggle.attr('aria-label', show ? 'パスワードを隠す' : 'パスワードを表示');
+  });
+
+  $form.on('input change', 'input, select, textarea', updateButton);
+
+  updateButton();
+})(jQuery);
+//--></script>
+
+{{ footer }}

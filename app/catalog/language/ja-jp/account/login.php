@@ -1,6 +1,6 @@
 <?php 
 // Heading made by bestshop24h.com
-$_['heading_title']                = 'アカウントにログイン';
+$_['heading_title']                = 'ログイン';
 
 // Text
 $_['text_account']                 = 'アカウント情報';

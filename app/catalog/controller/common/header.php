@@ -22,6 +22,18 @@ class ControllerCommonHeader extends Controller {
 
 		$data['title'] = $this->document->getTitle();
 
+		// 全局标题后缀：标题中未包含网站名称时自动追加（支持 {site_name} 占位符）
+		$title_suffix = (string)$this->config->get('config_seo_title_suffix');
+
+		if ($data['title'] !== '' && trim($title_suffix) !== '') {
+			$site_name = trim(html_entity_decode((string)$this->config->get('config_name'), ENT_QUOTES, 'UTF-8'));
+			$title_suffix = str_replace('{site_name}', $site_name, $title_suffix);
+
+			if ($site_name === '' || mb_strpos($data['title'], $site_name) === false) {
+				$data['title'] .= $title_suffix;
+			}
+		}
+
 		$data['base'] = $this->config->get('config_url');
 		$data['description'] = $this->document->getDescription();
 		$data['keywords'] = $this->document->getKeywords();

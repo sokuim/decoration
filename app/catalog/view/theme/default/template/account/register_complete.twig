@@ -1,0 +1,26 @@
+{{ header }}
+<div class="container">
+  <div class="row">
+    <div id="content" class="col-sm-12">{{ content_top }}
+      <div class="login-page register-page">
+        <a class="logo login-logo" href="{{ home }}"><img src="{{ transparent_logo ? transparent_logo : logo }}" alt="{{ name }}" /></a>
+        {{ include(helper.template('_partial/account/register_steps')) }}
+        <h2 class="register-title">{{ heading_title_step }}</h2>
+        <div class="register-complete-band">{{ complete_message }}</div>
+        <div class="register-complete-text">
+          <p>{{ text_complete_thanks }}</p>
+          <p>{{ text_complete_keep_id }}</p>
+        </div>
+        <div class="register-complete-id">
+          <span class="register-complete-id-label">{{ entry_email }}</span>
+          <span class="register-complete-id-value">{{ customer_email }}</span>
+        </div>
+        <div class="register-actions register-actions-single">
+          <a class="register-btn register-btn-primary" href="{{ account }}">{{ button_go_account }}</a>
+        </div>
+      </div>
+      {{ content_bottom }}
+    </div>
+  </div>
+</div>
+{{ footer }}

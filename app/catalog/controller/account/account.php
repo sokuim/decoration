@@ -19,7 +19,7 @@ class ControllerAccountAccount extends Controller {
 		);
 
 		$data['breadcrumbs'][] = array(
-			'text' => $this->language->get('text_account'),
+			'text' => $this->language->get('heading_title'),
 			'href' => $this->url->link('account/account')
 		);
 

@@ -1,0 +1,5 @@
+<div class="register-steps">
+  {% for step_no, step_label in register_steps %}
+  <div class="register-step{% if step_no == current_step %} is-current{% endif %}"><span>{{ step_label }}</span></div>
+  {% endfor %}
+</div>

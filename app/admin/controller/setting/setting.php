@@ -370,6 +370,12 @@ class ControllerSettingSetting extends Controller {
 			$data['config_delivery_notice'] = $this->config->get('config_delivery_notice');
 		}
 
+		if (isset($this->request->post['config_register_terms'])) {
+			$data['config_register_terms'] = $this->request->post['config_register_terms'];
+		} else {
+			$data['config_register_terms'] = $this->config->get('config_register_terms');
+		}
+
 		if (isset($this->request->post['config_analytics_status'])) {
 			$data['config_analytics_status'] = $this->request->post['config_analytics_status'];
 		} else {
@@ -936,6 +942,7 @@ class ControllerSettingSetting extends Controller {
 		}
 
 		$seo_list_fields = array(
+			'config_seo_title_suffix',
 			'config_seo_category_list_heading',
 			'config_seo_category_list_title',
 			'config_seo_category_list_description',
