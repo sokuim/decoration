@@ -11,13 +11,10 @@
     {% endif %}
     <div id="content" class="{{ class }}">{{ content_top }}
       <h1 class="h2">{{ heading_title }}</h1>
-      {% if thumb or description %}
-      <div class="row category-description"> {% if thumb %}
-        <div class="col-sm-2"><img src="{{ thumb }}" alt="{{ heading_title }}" title="{{ heading_title }}" class="img-thumbnail" /></div>
-        {% endif %}
-        {% if description %}
-        <div class="col-sm-{{ thumb ? '10' : '12' }}">{{ description }}</div>
-        {% endif %}</div>
+      {% if description %}
+      <div class="row category-description">
+        <div class="col-sm-12">{{ description }}</div>
+      </div>
       {% endif %}
       {% if categories %}
       <h4>{{ text_refine }}</h4>
@@ -35,7 +32,6 @@
       {% endif %}
       {% endif %}
       {% if products %}
-      {{ include(helper.template('_partial/product/filter_bar_block')) }}
       {% if style == 'list' %}
         {% set class = 'product-list col-xs-12' %}
       {% else %}
@@ -58,7 +54,7 @@
       </div>
       <div class="row">
         <div class="col-sm-12 text-right">{{ pagination }}</div>
-        <div class="col-sm-12 text-right">{{ results }}</div>
+        <div class="col-sm-12 text-center results">{{ results }}</div>
       </div>
       {% endif %}
       {% if not categories and not products %}

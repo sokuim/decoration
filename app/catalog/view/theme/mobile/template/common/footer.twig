@@ -7,8 +7,8 @@
   {% if footer_groups %}
   <div class="foot-accordion">
     {% for group in footer_groups %}
-    <div class="foot-group{% if loop.first %} is-open{% endif %}">
-      <button type="button" class="foot-group-head" aria-expanded="{{ loop.first ? 'true' : 'false' }}"><span>{{ group.name|e }}</span></button>
+    <div class="foot-group">
+      <button type="button" class="foot-group-head" aria-expanded="false"><span>{{ group.name|e }}</span></button>
       <div class="foot-group-panel">
         <ul class="foot-group-links">
           {% for link in group.links %}
