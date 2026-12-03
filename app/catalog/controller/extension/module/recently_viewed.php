@@ -82,6 +82,7 @@ class ControllerExtensionModuleRecentlyViewed extends Controller
         foreach ($results as $result) {
             $product = $this->model_catalog_product->handleSingleProduct($result, $width, $height);
             $product['in_wishlist'] = in_array((int)$result['product_id'], $wishlist_ids, true);
+            $product['in_stock'] = (int)$result['quantity'] > 0;
 
             $data['products'][] = $product;
         }

@@ -10,6 +10,9 @@ class ControllerExtensionModuleSlideshow extends Controller {
 		$this->load->model('setting/module');
 
 		if (($this->request->server['REQUEST_METHOD'] == 'POST') && $this->validate()) {
+			$this->request->post['show_web'] = isset($this->request->post['show_web']) ? 1 : 0;
+			$this->request->post['show_mobile'] = isset($this->request->post['show_mobile']) ? 1 : 0;
+
 			if (!isset($this->request->get['module_id'])) {
 				$this->model_setting_module->addModule('slideshow', $this->request->post);
 			} else {
@@ -123,6 +126,15 @@ class ControllerExtensionModuleSlideshow extends Controller {
 			$data['status'] = $module_info['status'];
 		} else {
 			$data['status'] = '';
+		}
+
+		// 显示平台：Web / 移动端（旧模块未配置时默认都显示）
+		if ($this->request->server['REQUEST_METHOD'] == 'POST') {
+			$data['show_web'] = isset($this->request->post['show_web']) ? 1 : 0;
+			$data['show_mobile'] = isset($this->request->post['show_mobile']) ? 1 : 0;
+		} else {
+			$data['show_web'] = !empty($module_info) && isset($module_info['show_web']) ? (int)$module_info['show_web'] : 1;
+			$data['show_mobile'] = !empty($module_info) && isset($module_info['show_mobile']) ? (int)$module_info['show_mobile'] : 1;
 		}
 
 		$data['header'] = $this->load->controller('common/header');

@@ -1,16 +1,12 @@
 <article class="product-card product-thumb">
   <div class="image">
   	<a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-responsive" loading="lazy" decoding="async" /></a>
-  	<div class="button-group">
-	  	<button type="button" class="btn btn-default" data-toggle="tooltip" title="{{ button_wishlist }}" onclick="wishlist.add('{{ product.product_id }}');"><i class="fa fa-heart"></i></button>
-	  	<button type="button" class="btn btn-default" data-toggle="tooltip" title="{{ button_compare }}" onclick="compare.add('{{ product.product_id }}');"><i class="fa fa-exchange"></i></button>
-  	</div>
   </div>
   <div class="caption">
-    {{ include(helper.template('_partial/product/rating_block')) }}
     <h3 class="product-name"><a href="{{ product.href }}" title="{{ product.name }}">{{ product.name }}</a></h3>
     <p class="product-description hidden-xs">{{ product.description }}</p>
-    {{ include(helper.template('_partial/product/price_block')) }}
-	  {{ include(helper.template('_partial/product/product_button_block')) }}
+    {% if product.price %}
+    <p class="price"><span class="price-included">{{ text_tax_included }}</span>{% if not product.special %}{{ include(helper.template('_partial/product/price_value'), {formatted: product.price}) }}{% else %}<span class="price-new">{{ include(helper.template('_partial/product/price_value'), {formatted: product.special}) }}</span><span class="price-old">{{ include(helper.template('_partial/product/price_value'), {formatted: product.price}) }}</span>{% endif %}{% if product.tax %}<span class="price-tax">{{ text_tax }} {{ product.tax }}</span>{% endif %}</p>
+    {% endif %}
   </div>
 </article>

@@ -21,6 +21,9 @@ $_['entry_banner']     = '横幅';
 $_['entry_width']      = '宽';
 $_['entry_height']     = '高';
 $_['entry_status']     = '状态';
+$_['entry_show']       = '显示平台';
+$_['entry_show_web']   = 'Web端显示';
+$_['entry_show_mobile'] = '移动端显示';
 
 // Error
 $_['error_permission'] = '错误：您没有权限修改幻灯片模块！';

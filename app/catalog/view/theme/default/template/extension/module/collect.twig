@@ -13,9 +13,7 @@
     </div>
     {% endif %}
     <div class="collect-strip">
-      {% if topics|length > 1 %}
       <button type="button" class="collect-strip-prev" aria-label="前の特集"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-      {% endif %}
       {% for topic in topics %}
       <div class="collect-pane{% if loop.first %} is-active{% endif %}" data-collect-pane="{{ loop.index0 }}">
         <ul class="collect-categories">
@@ -25,16 +23,40 @@
         </ul>
       </div>
       {% endfor %}
-      {% if topics|length > 1 %}
       <button type="button" class="collect-strip-next" aria-label="次の特集"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-      {% endif %}
     </div>
+    <div class="collect-progress"><span class="collect-progress-bar"></span></div>
     <div class="collect-more"><a href="{{ list_url }}">{{ text_more }}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a></div>
   </div>
 </div>
 <script type="text/javascript"><!--
 jQuery(document).ready(function($) {
+  function collectActiveIndex($module) {
+    var index = parseInt($module.find('.collect-pane.is-active').data('collect-pane'), 10);
+
+    return isNaN(index) ? 0 : index;
+  }
+
+  function collectUpdate($module) {
+    var total = $module.find('.collect-pane').length;
+    var index = collectActiveIndex($module);
+    var $prev = $module.find('.collect-strip-prev');
+    var $next = $module.find('.collect-strip-next');
+    var $progress = $module.find('.collect-progress');
+
+    $prev.toggle(total > 1 && index > 0);
+    $next.toggle(total > 1 && index < total - 1);
+    $progress.toggle(total > 1);
+    $progress.find('.collect-progress-bar').css('width', total > 1 ? Math.round((index + 1) / total * 100) + '%' : '0%');
+  }
+
   function collectShowTopic($module, index) {
+    var total = $module.find('.collect-pane').length;
+
+    if (total < 2 || index < 0 || index >= total) {
+      return;
+    }
+
     var $pane = $module.find('.collect-pane[data-collect-pane="' + index + '"]');
 
     if (!$pane.length || $pane.hasClass('is-active')) {
@@ -51,31 +73,64 @@ jQuery(document).ready(function($) {
     setTimeout(function() {
       $current.removeClass('is-active is-fading');
       $pane.addClass('is-active');
+      collectUpdate($module);
     }, 200);
+
+    collectUpdate($module);
   }
 
-  function collectActiveIndex($module) {
-    var index = parseInt($module.find('.collect-pane.is-active').data('collect-pane'), 10);
-
-    return isNaN(index) ? 0 : index;
-  }
+  $('.collect-module').each(function() {
+    collectUpdate($(this));
+  });
 
   $('.collect-module .collect-tab').on('click', function() {
-    collectShowTopic($(this).closest('.collect-module'), $(this).data('collect-tab'));
+    collectShowTopic($(this).closest('.collect-module'), parseInt($(this).data('collect-tab'), 10));
   });
 
   $('.collect-strip-prev').on('click', function() {
     var $module = $(this).closest('.collect-module');
-    var total = $module.find('.collect-pane').length;
 
-    collectShowTopic($module, (collectActiveIndex($module) - 1 + total) % total);
+    collectShowTopic($module, collectActiveIndex($module) - 1);
   });
 
   $('.collect-strip-next').on('click', function() {
     var $module = $(this).closest('.collect-module');
-    var total = $module.find('.collect-pane').length;
 
-    collectShowTopic($module, (collectActiveIndex($module) + 1) % total);
+    collectShowTopic($module, collectActiveIndex($module) + 1);
+  });
+
+  // 左右滑动切换特集
+  var touchStartX = 0;
+  var touchStartY = 0;
+  var swipeBlockedUntil = 0;
+
+  $('.collect-strip').on('touchstart', function(e) {
+    var touch = e.originalEvent.touches[0];
+
+    touchStartX = touch.clientX;
+    touchStartY = touch.clientY;
+  });
+
+  $('.collect-strip').on('touchend', function(e) {
+    var touch = e.originalEvent.changedTouches[0];
+    var dx = touch.clientX - touchStartX;
+    var dy = touch.clientY - touchStartY;
+
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) {
+      return;
+    }
+
+    var $module = $(this).closest('.collect-module');
+    var index = collectActiveIndex($module);
+
+    swipeBlockedUntil = Date.now() + 400;
+    collectShowTopic($module, dx < 0 ? index + 1 : index - 1);
+  });
+
+  $('.collect-strip').on('click', '.collect-categories a', function(e) {
+    if (Date.now() < swipeBlockedUntil) {
+      e.preventDefault();
+    }
   });
 });
 --></script>

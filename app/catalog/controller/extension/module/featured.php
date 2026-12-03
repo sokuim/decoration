@@ -15,6 +15,14 @@ class ControllerExtensionModuleFeatured extends Controller {
 			$setting['limit'] = 4;
 		}
 
+		// 移动端大卡片需要更清晰的图片
+		$thumb_width = $setting['width'];
+		$thumb_height = $setting['height'];
+		if (is_mobile_device()) {
+			$thumb_width = 700;
+			$thumb_height = 700;
+		}
+
 		$data['products'] = array();
 		foreach ($setting['product'] as $product_id) {
 			$result = $this->model_catalog_product->getProduct($product_id);
@@ -22,7 +30,7 @@ class ControllerExtensionModuleFeatured extends Controller {
 				continue;
 			}
 
-			$data['products'][] = $this->model_catalog_product->handleSingleProduct($result, $setting['width'], $setting['height']);
+			$data['products'][] = $this->model_catalog_product->handleSingleProduct($result, $thumb_width, $thumb_height);
 
 			if (count($data['products']) >= (int)$setting['limit']) {
 				break;

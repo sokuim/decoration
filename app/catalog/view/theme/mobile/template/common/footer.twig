@@ -1,33 +1,99 @@
 {% if not modal %}
 <footer class="foot">
-  <div class="foot-links">
-    {% for information in informations %}
-    <a href="{{ information.href }}">{{ information.title }}</a>
+  <a href="#" class="foot-top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+    <span>TOP</span>
+  </a>
+  {% if footer_groups %}
+  <div class="foot-accordion">
+    {% for group in footer_groups %}
+    <div class="foot-group{% if loop.first %} is-open{% endif %}">
+      <button type="button" class="foot-group-head" aria-expanded="{{ loop.first ? 'true' : 'false' }}"><span>{{ group.name|e }}</span></button>
+      <div class="foot-group-panel">
+        <ul class="foot-group-links">
+          {% for link in group.links %}
+          <li><a href="{{ link.href|e }}">{{ link.text|e }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
     {% endfor %}
-    <a href="{{ article }}">{{ text_article }}</a>
-    <a href="{{ contact }}">{{ text_contact_us }}</a>
   </div>
-  <div class="pay">{{ text_payment }}</div>
-  <div class="copy">© 2026 {{ name }}</div>
+  {% endif %}
+  <div class="foot-bottom">
+    {% if logo %}
+    <div class="foot-logo"><img src="{{ logo }}" alt="{{ name }}"/></div>
+    {% endif %}
+    <div class="foot-links">
+      {% for information in informations %}
+      <a href="{{ information.href }}">{{ information.title }}</a>{% if not loop.last %}<span class="sep">|</span>{% endif %}
+      {% endfor %}
+    </div>
+    <div class="pay">{{ text_payment }}</div>
+  </div>
+  <div class="foot-copy">{{ copyright_text }}</div>
 </footer>
-{% set route = helper.current_route() %}
-<nav class="bnav" id="bnav">
-  <a href="{{ helper.url.link('common/home') }}" class="{% if route == 'common/home' %}on{% endif %}" id="nav-home">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>{{ text_home }}
-  </a>
-  <a href="{{ helper.url.link('product/search') }}" class="{% if route == 'product/search' %}on{% endif %}" id="nav-search">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>{{ button_search }}
-  </a>
-  <a href="{{ helper.url.link('product/category_list') }}" class="{% if route == 'product/category_list' %}on{% endif %}" id="nav-cat">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>{{ text_categories }}
-  </a>
-  <a href="{{ helper.url.link('checkout/cart') }}" class="{% if route starts with 'checkout/' %}on{% endif %}{% if helper.registry('cart').hasProducts() %} bdot{% endif %}" id="nav-cart">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1.5 13h-15L6 7z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>{{ text_cart }}
-  </a>
-  <a href="{{ helper.url.link('account/account') }}" class="{% if route starts with 'account/' %}on{% endif %}" id="nav-mypage">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>{{ text_my_page }}
-  </a>
-</nav>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function() {
+  var heads = document.querySelectorAll('footer.foot .foot-group-head');
+
+  // 初始展开的分组直接显示（不播放展开动画）
+  var opened = document.querySelectorAll('footer.foot .foot-group.is-open .foot-group-panel');
+
+  for (var k = 0; k < opened.length; k++) {
+    opened[k].style.height = 'auto';
+  }
+
+  for (var i = 0; i < heads.length; i++) {
+    heads[i].addEventListener('click', function() {
+      var group = this.parentNode;
+      var panel = group.querySelector('.foot-group-panel');
+      var isOpen = group.classList.contains('is-open');
+
+      if (isOpen) {
+        panel.style.height = panel.scrollHeight + 'px';
+        panel.offsetHeight; // 强制回流，确保高度过渡生效
+        panel.style.height = '0px';
+        group.classList.remove('is-open');
+        this.setAttribute('aria-expanded', 'false');
+      } else {
+        group.classList.add('is-open');
+        this.setAttribute('aria-expanded', 'true');
+        panel.style.height = panel.scrollHeight + 'px';
+
+        panel.addEventListener('transitionend', function handler(e) {
+          if (e.propertyName === 'height') {
+            panel.style.height = 'auto';
+            panel.removeEventListener('transitionend', handler);
+          }
+        });
+      }
+    });
+  }
+
+  // 隐藏换行处的分隔符（保留占位，避免影响换行）
+  function footSeparators() {
+    var seps = document.querySelectorAll('footer.foot .foot-links .sep');
+
+    for (var j = 0; j < seps.length; j++) {
+      seps[j].style.visibility = '';
+    }
+
+    for (var j = 0; j < seps.length; j++) {
+      var sep = seps[j];
+      var prev = sep.previousElementSibling;
+      var next = sep.nextElementSibling;
+      var top = sep.offsetTop;
+      var sameLine = prev && next && prev.offsetTop === top && next.offsetTop === top;
+
+      sep.style.visibility = sameLine ? '' : 'hidden';
+    }
+  }
+
+  footSeparators();
+  window.addEventListener('resize', footSeparators);
+});
+</script>
 {% endif %}
 {% for script in scripts %}
 <script src="{{ script }}" type="text/javascript"></script>

@@ -1,7 +1,6 @@
-<section aria-labelledby="heading-special" class="product-section">
-  <div class="section-header">
+<section aria-labelledby="heading-special" class="product-section product-section--centered">
+  <div class="section-header section-header--centered">
     <h2 id="heading-special">{{ heading_title }}</h2>
-    <a href="{{ more_href }}" class="more-link">{{ more_text }}</a>
   </div>
   <ul class="product-grid">
     {% for product in products %}
@@ -10,4 +9,5 @@
     </li>
     {% endfor %}
   </ul>
+  <div class="module-more"><a href="{{ more_href }}">{{ more_text }}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a></div>
 </section>

@@ -10,6 +10,14 @@ class ControllerExtensionModuleCollect extends Controller {
 
 		$module_id = isset($setting['module_id']) ? (int)$setting['module_id'] : 0;
 
+		// 移动端使用 Swiper 实现整页滑动 + 可拖动进度条
+		if (is_mobile_device()) {
+			$this->document->addStyle('catalog/view/javascript/jquery/swiper/css/swiper.min.css');
+			$this->document->addScript('catalog/view/javascript/jquery/swiper/js/swiper.min.js');
+		}
+
+		$data['collect_module'] = $module_id;
+
 		$data['heading'] = !empty($setting['display_name']) ? (isset($setting['name']) ? $setting['name'] : '') : '';
 		$data['list_url'] = $this->url->link('collect/index', 'module_id=' . $module_id);
 		$data['topics'] = array();

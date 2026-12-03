@@ -1,19 +1,33 @@
-<div class="swiper-viewport module-slideshow">
+{% set banner_count = banners|length %}
+<div class="swiper-viewport module-slideshow{% if banner_count == 1 %} slides-single{% elseif banner_count == 2 %} slides-double{% endif %}">
   <div id="slideshow{{ module }}_swiper" class="swiper-container">
     <div class="swiper-wrapper"> {% for banner in banners %}
       <div class="swiper-slide text-center">{% if banner.link %}<a href="{{ banner.link }}"><img src="{{ banner.image }}" alt="{{ banner.title ? banner.title : helper.config('config_name') ~ '（くらしマート）オンラインショップ' }}" class="img-responsive" loading="lazy" /></a>{% else %}<img src="{{ banner.image }}" alt="{{ banner.title ? banner.title : helper.config('config_name') ~ '（くらしマート）オンラインショップ' }}" class="img-responsive" loading="lazy" />{% endif %}</div>
       {% endfor %} </div>
   </div>
-  <div class="swiper-pagination slideshow-pagination-{{ module }}"></div>
   <div class="swiper-pager">
-    <div class="swiper-button-next slideshow-next{{ module }}"></div>
-    <div class="swiper-button-prev slideshow-prev{{ module }}"></div>
+    <div class="swiper-button-prev slideshow-prev{{ module }}" role="button" aria-label="前へ"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></div>
+    <div class="swiper-pagination slideshow-pagination-{{ module }}"></div>
+    <div class="swiper-button-next slideshow-next{{ module }}" role="button" aria-label="次へ"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+    <button type="button" class="slideshow-toggle slideshow-toggle-{{ module }}" aria-label="一時停止">
+      <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>
+      <svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg>
+    </button>
   </div>
 </div>
+{% if banner_count > 1 %}
 <script type="text/javascript"><!--
 jQuery(document).ready(function($) {
   var slideshow{{ module }}_swiper = new Swiper('#slideshow{{ module }}_swiper', {
+    {% if banner_count == 2 %}
     slidesPerView: 1,
+    spaceBetween: 0,
+    centeredSlides: false,
+    {% else %}
+    slidesPerView: 'auto',
+    spaceBetween: 12,
+    centeredSlides: true,
+    {% endif %}
     pagination: {
       el: '.slideshow-pagination-{{ module }}',
       clickable :true
@@ -29,10 +43,17 @@ jQuery(document).ready(function($) {
     loop: true
   });
 
-  $('.module-slideshow').hover(function() {
-    slideshow{{ module }}_swiper.autoplay.stop();
-  }, function() {
-    slideshow{{ module }}_swiper.autoplay.start();
+  $('.slideshow-toggle-{{ module }}').on('click', function() {
+    var $btn = $(this);
+
+    if (slideshow{{ module }}_swiper.autoplay.running) {
+      slideshow{{ module }}_swiper.autoplay.stop();
+      $btn.addClass('is-paused').attr('aria-label', '再生');
+    } else {
+      slideshow{{ module }}_swiper.autoplay.start();
+      $btn.removeClass('is-paused').attr('aria-label', '一時停止');
+    }
   });
 });
 --></script>
+{% endif %}

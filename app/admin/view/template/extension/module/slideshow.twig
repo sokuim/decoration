@@ -67,6 +67,17 @@
             </div>
           </div>
           <div class="form-group">
+            <label class="col-sm-2 control-label">{{ entry_show }}</label>
+            <div class="col-sm-10">
+              <label class="checkbox-inline">
+                <input type="checkbox" name="show_web" value="1" {% if show_web %}checked="checked"{% endif %}/> {{ entry_show_web }}
+              </label>
+              <label class="checkbox-inline">
+                <input type="checkbox" name="show_mobile" value="1" {% if show_mobile %}checked="checked"{% endif %}/> {{ entry_show_mobile }}
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
             <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
             <div class="col-sm-10">
               <select name="status" id="input-status" class="form-control">

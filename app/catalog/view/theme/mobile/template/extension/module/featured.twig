@@ -1,13 +1,21 @@
-<section aria-labelledby="heading-featured" class="product-section">
-  <div class="section-header">
+<section class="pickup-section" aria-labelledby="heading-featured">
+  <div class="pickup-head">
     <h2 id="heading-featured">{{ heading_title }}</h2>
-    <a href="{{ more_href }}" class="more-link">{{ more_text }}</a>
   </div>
-  <ul class="product-grid">
+  <div class="pickup-list">
     {% for product in products %}
-    <li class="product-layout col-lg-3 col-md-3 col-sm-4 col-xs-6">
-      {{ include(helper.template('_partial/product/product_card')) }}
-    </li>
+    <article class="pickup-card">
+      <a class="pickup-image" href="{{ product.href }}">
+        <img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" loading="lazy"/>
+      </a>
+      <div class="pickup-body">
+        <h3 class="pickup-name"><a href="{{ product.href }}" title="{{ product.name }}">{{ product.name }}</a></h3>
+        {% set pickup_desc = product.intro|striptags|trim ?: product.description %}
+        {% if pickup_desc %}<p class="pickup-desc">{{ pickup_desc|striptags }}</p>{% endif %}
+        <a class="pickup-link" href="{{ product.href }}">{{ text_view_photo }}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
+      </div>
+    </article>
     {% endfor %}
-  </ul>
+  </div>
+  <div class="pickup-more"><a href="{{ more_href }}">{{ more_text }}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a></div>
 </section>

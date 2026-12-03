@@ -1,0 +1,86 @@
+{% set uid = collect_module %}
+<div class="collect-module" id="collect-{{ uid }}">
+  <div class="container-inner">
+    {% if heading %}
+    <h2 class="collect-heading">{{ heading }}</h2>
+    {% endif %}
+    {% if topics|length > 1 %}
+    <div class="collect-tabs">
+      <ul>
+        {% for topic in topics %}
+        <li><button type="button" class="collect-tab{% if loop.first %} is-active{% endif %}" data-collect-tab="{{ loop.index0 }}">{{ topic.title }}</button></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    <div class="collect-strip">
+      <div class="collect-swiper swiper-container">
+        <div class="swiper-wrapper">
+          {% for topic in topics %}
+          <div class="swiper-slide">
+            <ul class="collect-categories">
+              {% for category in topic.categories %}
+              <li><a href="{{ category.href }}"><img src="{{ category.image }}" alt="{{ category.name|e }}" loading="lazy" /></a></li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <button type="button" class="collect-strip-prev" aria-label="前の特集"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="collect-strip-next" aria-label="次の特集"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="collect-scrollbar" id="collect-scrollbar-{{ uid }}"></div>
+    <div class="collect-more"><a href="{{ list_url }}">{{ text_more }}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a></div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+jQuery(document).ready(function($) {
+  var $module = $('#collect-{{ uid }}');
+
+  if (!$module.length || typeof Swiper === 'undefined') {
+    return;
+  }
+
+  var swiper = new Swiper('#collect-{{ uid }} .collect-swiper', {
+    slidesPerView: 1,
+    spaceBetween: 16,
+    speed: 300,
+    freeMode: true,
+    resistanceRatio: 0.85,
+    scrollbar: {
+      el: '#collect-scrollbar-{{ uid }}',
+      draggable: true
+    },
+    on: {
+      slideChange: function() {
+        collectUpdate(swiper.activeIndex);
+      }
+    }
+  });
+
+  function collectUpdate(index) {
+    $module.find('.collect-tab').removeClass('is-active');
+    $module.find('.collect-tab[data-collect-tab="' + index + '"]').addClass('is-active');
+
+    var total = swiper.slides.length;
+
+    $module.find('.collect-strip-prev').toggle(index > 0);
+    $module.find('.collect-strip-next').toggle(index < total - 1);
+  }
+
+  $module.find('.collect-tab').on('click', function() {
+    swiper.slideTo(parseInt($(this).data('collect-tab'), 10), 300);
+  });
+
+  $module.find('.collect-strip-prev').on('click', function() {
+    swiper.slidePrev();
+  });
+
+  $module.find('.collect-strip-next').on('click', function() {
+    swiper.slideNext();
+  });
+
+  collectUpdate(0);
+});
+--></script>
