@@ -51,7 +51,22 @@
 
   {# 配送地址 #}
   {% if has_shipping %}
-    <div class="checkout-section" id="guest-shipping-address-section">
+    <div class="address-review" id="address-review">
+      <button type="button" class="address-review-card address-review-edit">
+        <div class="address-review-main">
+          <span class="address-badge">{{ text_default }}</span>
+          <span class="address-badge">{{ text_address_home }}</span>
+          <span class="address-postcode ar-postcode"></span>
+          <span class="address-text ar-address">{{ text_address_placeholder }}</span>
+          <i class="fa fa-angle-right address-arrow" aria-hidden="true"></i>
+        </div>
+        <div class="address-review-lines">
+          <p class="ar-tel"></p>
+          <p class="ar-name"></p>
+        </div>
+      </button>
+    </div>
+    <div class="checkout-section is-hidden" id="guest-shipping-address-section">
       <div class="title-wrapper">
         <h2>{{ text_checkout_shipping_address }}</h2>
       </div>
@@ -59,34 +74,35 @@
         <div class="form-group required name-row">
           <label class="control-label">{{ text_name }}</label>
           <div class="name-inputs">
-            <input type="text" name="shipping_address[lastname]" placeholder="{{ placeholder_lastname }}" id="input-shipping-lastname" class="form-control" />
-            <input type="text" name="shipping_address[firstname]" placeholder="{{ placeholder_firstname }}" id="input-shipping-firstname" class="form-control" />
+            <input type="text" name="shipping_address[lastname]" placeholder="[姓] {{ placeholder_lastname }}" id="input-shipping-lastname" class="form-control" />
+            <input type="text" name="shipping_address[firstname]" placeholder="[名] {{ placeholder_firstname }}" id="input-shipping-firstname" class="form-control" />
           </div>
         </div>
         <div class="form-group required name-row">
           <label class="control-label">{{ text_kana }}</label>
           <div class="name-inputs">
-            <input type="text" name="shipping_address[lastname_kana]" placeholder="{{ placeholder_lastname_kana }}" id="input-shipping-lastname-kana" class="form-control" />
-            <input type="text" name="shipping_address[firstname_kana]" placeholder="{{ placeholder_firstname_kana }}" id="input-shipping-firstname-kana" class="form-control" />
+            <input type="text" name="shipping_address[lastname_kana]" placeholder="[セイ] {{ placeholder_lastname_kana }}" id="input-shipping-lastname-kana" class="form-control" />
+            <input type="text" name="shipping_address[firstname_kana]" placeholder="[メイ] {{ placeholder_firstname_kana }}" id="input-shipping-firstname-kana" class="form-control" />
           </div>
         </div>
 
         <!-- email -->
         <div class="form-group required">
           <label class="control-label" for="input-shipping-email">{{ entry_email }}</label>
-          <input type="text" name="shipping_address[email]" value="" placeholder="{{ entry_email }}" id="input-shipping-email" class="form-control" />
+          <input type="text" name="shipping_address[email]" value="" placeholder="例：yamada@example.com" id="input-shipping-email" class="form-control" />
         </div>
 
         <!-- telephone -->
         <div class="form-group required">
-          <label class="control-label" for="input-shipping-telephone">{{ entry_telephone }}</label>
-          <div class="row">
-  <div class="col-xs-3"><input type="text" name="shipping_address[telephone_1]" value="{{ telephone_1 }}" placeholder="0X" id="input-telephone-1" class="form-control" maxlength="3" /></div>
-  <div class="col-xs-1 text-center"><span style="line-height:34px;">-</span></div>
-  <div class="col-xs-4"><input type="text" name="shipping_address[telephone_2]" value="{{ telephone_2 }}" placeholder="XXXX" id="input-telephone-2" class="form-control" maxlength="4" /></div>
-  <div class="col-xs-1 text-center"><span style="line-height:34px;">-</span></div>
-  <div class="col-xs-3"><input type="text" name="shipping_address[telephone_3]" value="{{ telephone_3 }}" placeholder="XXXX" id="input-telephone-3" class="form-control" maxlength="4" /></div>
-</div>
+          <label class="control-label" for="input-shipping-telephone-1">{{ entry_telephone }}</label>
+          <div class="tel-row">
+            <input type="text" name="shipping_address[telephone_1]" value="{{ telephone_1 }}" placeholder="0X" id="input-shipping-telephone-1" class="form-control" maxlength="3" inputmode="numeric" />
+            <span class="tel-sep">-</span>
+            <input type="text" name="shipping_address[telephone_2]" value="{{ telephone_2 }}" placeholder="XXXX" id="input-shipping-telephone-2" class="form-control tel-part-2" maxlength="4" inputmode="numeric" />
+            <span class="tel-sep">-</span>
+            <input type="text" name="shipping_address[telephone_3]" value="{{ telephone_3 }}" placeholder="XXXX" id="input-shipping-telephone-3" class="form-control tel-part-2" maxlength="4" inputmode="numeric" />
+          </div>
+          <div class="field-note">{{ text_telephone_note }}</div>
         </div>
 
 
@@ -106,13 +122,14 @@
         <!-- Postcode -->
         <div class="form-group required">
           <label class="control-label" for="input-shipping-postcode-1">{{ entry_postcode }}</label>
-          <div class="row">
-            <div class="col-xs-3"><input type="text" name="shipping_address[postcode_1]" value="" placeholder="123" id="input-shipping-postcode-1" class="form-control" maxlength="3" required /></div>
-            <div class="col-xs-1 text-center"><span style="line-height:34px;">-</span></div>
-            <div class="col-xs-4"><input type="text" name="shipping_address[postcode_2]" value="" placeholder="4567" id="input-shipping-postcode-2" class="form-control" maxlength="4" required /></div>
-            <div class="col-xs-2"><button type="button" id="button-shipping-postcode" class="btn btn-default"><i class="fa fa-search"></i> {{ text_search }}</button></div>
+          <div class="postcode-row">
+            <input type="text" name="shipping_address[postcode_1]" value="" placeholder="123" id="input-shipping-postcode-1" class="form-control postcode-part" maxlength="3" inputmode="numeric" />
+            <span class="postcode-sep">-</span>
+            <input type="text" name="shipping_address[postcode_2]" value="" placeholder="4567" id="input-shipping-postcode-2" class="form-control postcode-part postcode-part-2" maxlength="4" inputmode="numeric" />
+            <button type="button" id="button-shipping-postcode" class="btn btn-default btn-postcode"><span>{{ text_address_search }}</span><i class="fa fa-search"></i></button>
           </div>
           <input type="hidden" name="shipping_address[postcode]" value="" id="input-shipping-postcode" />
+          <div class="field-note">{{ text_postcode_note }}</div>
         </div>
 
         <!-- zone_id -->
@@ -144,13 +161,13 @@
         <!-- Address 1 -->
         <div class="form-group required">
           <label class="control-label" for="input-shipping-address-1">{{ entry_address_1 }}</label>
-          <input type="text" name="shipping_address[address_1]" value="" placeholder="{{ entry_address_1 }}" id="input-shipping-address-1" class="form-control" />
+          <input type="text" name="shipping_address[address_1]" value="" placeholder="例：1丁目2-3（番地など）" id="input-shipping-address-1" class="form-control" />
         </div>
 
         <!-- Address 2 -->
-        <div class="form-group {{ not helper.is_ft() ? 'hidden' }}">
+        <div class="form-group optional {{ not helper.is_ft() ? 'hidden' }}">
           <label class="control-label"  for="input-shipping-address-2">{{ entry_address_2 }}</label>
-          <input type="text" name="shipping_address[address_2]" value="" placeholder="{{ entry_address_2 }}" id="input-shipping-address-2" class="form-control" />
+          <input type="text" name="shipping_address[address_2]" value="" placeholder="例：○○マンション 201号室" id="input-shipping-address-2" class="form-control" />
         </div>
 
         {% for custom_field in custom_fields %}
@@ -735,7 +752,7 @@ $(document).ready(function() {
 //--></script>
 
 <script type="text/javascript"><!--
-// 邮编两段输入：回填拆分 + 拼接 + 查询补全
+// 邮编两段输入：拼接完整邮编 + 查询补全
 {% for type in types %}
 (function() {
   var type = '{{ type }}';
@@ -748,25 +765,27 @@ $(document).ready(function() {
     return;
   }
 
-  var sync = function() {
+  var syncSplit = function() {
     var post1 = $p1.val().replace(/[^0-9]/g, '');
     var post2 = $p2.val().replace(/[^0-9]/g, '');
+
     $postcode.val(post1 + post2);
   };
 
-  $p1.on('input', sync);
-  $p2.on('input', sync);
+  $p1.on('input', syncSplit);
+  $p2.on('input', syncSplit);
+  $p1.on('blur', syncSplit);
+  $p2.on('blur', syncSplit);
 
   $btn.on('click', function() {
     var post1 = $p1.val().replace(/[^0-9]/g, '');
     var post2 = $p2.val().replace(/[^0-9]/g, '');
+    var postcode = post1 + post2;
 
     if (post1.length !== 3 || post2.length !== 4) {
-      alert('{{ text_postcode_required }}');
+      layer.msg('{{ text_postcode_required }}', {shade: 0.3});
       return;
     }
-
-    var postcode = post1 + post2;
 
     $.ajax({
       url: 'index.php?route=account/account/postcode&postcode=' + postcode,
@@ -801,6 +820,91 @@ $(document).ready(function() {
   });
 })();
 {% endfor %}
+//--></script>
+
+<script type="text/javascript"><!--
+// 地址填写完整后折叠为摘要卡片；点击「変更」重新展开表单
+(function() {
+  var $form = $('#guest-shipping-address-section');
+  var $review = $('#address-review');
+
+  if (!$form.length || !$review.length) {
+    return;
+  }
+
+  var requiredFields = [
+    'input[name="shipping_address[lastname]"]',
+    'input[name="shipping_address[firstname]"]',
+    'input[name="shipping_address[email]"]',
+    'input[name="shipping_address[telephone_1]"]',
+    'input[name="shipping_address[telephone_2]"]',
+    'input[name="shipping_address[telephone_3]"]',
+    'input[name="shipping_address[postcode_1]"]',
+    'input[name="shipping_address[postcode_2]"]',
+    'select[name="shipping_address[zone_id]"]',
+    'input[name="shipping_address[address_1]"]'
+  ];
+
+  var isComplete = function() {
+    for (var i = 0; i < requiredFields.length; i++) {
+      if (!$.trim($form.find(requiredFields[i]).val() || '')) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  var fillReview = function() {
+    var postcode1 = $form.find('input[name="shipping_address[postcode_1]"]').val() || '';
+    var postcode2 = $form.find('input[name="shipping_address[postcode_2]"]').val() || '';
+    var zone = $form.find('select[name="shipping_address[zone_id]"] option:selected').text();
+    var city = $form.find('select[name="shipping_address[city_id]"] option:selected').text();
+    var county = $form.find('select[name="shipping_address[county_id]"] option:selected').text();
+    var address1 = $form.find('input[name="shipping_address[address_1]"]').val() || '';
+    var address2 = $form.find('input[name="shipping_address[address_2]"]').val() || '';
+    var lastname = $form.find('input[name="shipping_address[lastname]"]').val() || '';
+    var firstname = $form.find('input[name="shipping_address[firstname]"]').val() || '';
+    var tel1 = $form.find('input[name="shipping_address[telephone_1]"]').val() || '';
+    var tel2 = $form.find('input[name="shipping_address[telephone_2]"]').val() || '';
+    var tel3 = $form.find('input[name="shipping_address[telephone_3]"]').val() || '';
+
+    var postcode = postcode1 ? '〒' + postcode1 + '-' + postcode2 : '';
+    var address = $.trim([zone, city, county, address1, address2].join(''));
+    var name = $.trim(lastname + ' ' + firstname);
+    var telephone = $.trim([tel1, tel2, tel3].filter(function(part) { return part; }).join('-'));
+
+    $review.find('.ar-postcode').text(postcode);
+    $review.find('.ar-address').text(address || '{{ text_address_placeholder }}');
+    $review.find('.ar-tel').text(telephone);
+    $review.find('.ar-name').text(name ? name + ' 様' : '');
+  };
+
+  var foldTimer;
+
+  $form.on('blur change', 'input, select', function() {
+    clearTimeout(foldTimer);
+
+    foldTimer = setTimeout(function() {
+      if (document.activeElement && $.contains($form[0], document.activeElement)) {
+        return;
+      }
+
+      if (!isComplete()) {
+        return;
+      }
+
+      fillReview();
+      $form.addClass('is-hidden');
+      $review.removeClass('is-hidden');
+    }, 350);
+  });
+
+  $review.on('click', '.address-review-edit', function() {
+    $review.addClass('is-hidden');
+    $form.removeClass('is-hidden');
+  });
+})();
 //--></script>
 
 {% if payment_address_required %}

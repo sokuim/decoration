@@ -1,9 +1,8 @@
 {{ header }}
 <div class="cart-page">
-  <div class="subhead">
-    <span class="back"></span>
-    <div class="ttl">{{ heading_title }}</div>
-    <button type="button" class="cart-trash" id="cart-trash" aria-label="{{ text_delete_selected }}"><i class="fa fa-trash-o"></i></button>
+  <div class="cart-head">
+    <h1 class="cart-title">{{ heading_title }}</h1>
+    <p class="cart-count-line"><i class="fa fa-shopping-cart"></i>{{ text_cart_items_label }} <b id="cart-head-count">{{ cart_quantity }}</b> {{ text_count_unit }}</p>
   </div>
 
   {% if attention %}
@@ -12,6 +11,8 @@
   {% if success %}
   <div class="cart-alert ok">{{ success }}</div>
   {% endif %}
+
+  <h2 class="cart-list-heading">{{ text_cart_list_heading }}</h2>
 
   <form class="cart-form" action="{{ action }}" method="post" enctype="multipart/form-data" id="cart-form">
     <table class="cart-table" id="product-table">
@@ -25,16 +26,29 @@
     {{ include(helper.template('checkout/cart/_module')) }}
   </div>
 
-  <div class="cart-totals-box">
-    <table id="cart-totals">
-      {{ include(helper.template('checkout/cart/_total')) }}
-    </table>
+  <div class="cart-summary">
+    {% if totals %}
+    {% set grand_total = totals|last %}
+    {% set grand_parts = helper.price_parts(grand_total.text) %}
+    <div class="cart-grand">
+      <span class="cart-grand-label">{{ text_total }}（<span id="cart-grand-count">{{ cart_quantity }}</span>{{ text_count_unit }}）</span>
+      <span class="cart-grand-tax">{{ text_tax_included }}</span>
+      {% if grand_parts.left %}<span class="cart-grand-left" id="cart-grand-left">{{ grand_parts.left }}</span>{% endif %}
+      <span class="cart-grand-amount" id="cart-grand-amount">{{ grand_parts.amount }}</span>
+      {% if grand_parts.right %}<span class="cart-grand-cur" id="cart-grand-cur">{{ grand_parts.right }}</span>{% endif %}
+    </div>
+    {% endif %}
+    <p class="cart-grand-note">{{ text_cart_total_note }}</p>
   </div>
 
+  <table id="cart-totals" hidden>
+    {{ include(helper.template('checkout/cart/_total')) }}
+  </table>
+
   <div class="cart-bar">
-    <label class="cart-all"><input type="checkbox" id="checkbox-all" checked="checked" /><span>{{ text_select_all }}</span></label>
     <div class="cart-bar-sum"><span>{{ text_total }}</span><b id="cart-bar-total">{% if totals %}{{ totals|last.text }}{% endif %}</b></div>
-    <a href="{{ checkout }}" class="cart-checkout">{{ button_checkout }}</a>
+    <a href="{{ continue }}" class="cart-continue">{{ button_continue }}</a>
+    <a href="{{ checkout }}" class="cart-checkout">{{ button_order }}</a>
   </div>
 </div>
 
@@ -65,35 +79,6 @@
     }
 
     cart_update();
-  });
-
-  $('#checkbox-all').on('change', function() {
-    $('#product-table .cart-check-input').prop('checked', $(this).prop('checked'));
-  });
-
-  $('#product-table').on('change', '.cart-check-input', function() {
-    $('#checkbox-all').prop('checked', $('#product-table .cart-check-input:not(:checked)').length === 0);
-  });
-
-  $('#cart-trash').on('click', function() {
-    var ids = [];
-
-    $('#product-table .cart-check-input:checked').each(function() {
-      ids.push($(this).val());
-    });
-
-    if (!ids.length) {
-      layer.msg('{{ text_error_select }}');
-      return;
-    }
-
-    if (!window.confirm('{{ text_confirm_delete }}')) {
-      return;
-    }
-
-    for (var i = 0; i < ids.length; i++) {
-      cart_remove(ids[i]);
-    }
   });
 
   var cart_update = function() {
@@ -172,13 +157,31 @@
 
     $('#cart').load('index.php?route=common/cart/info');
 
-    $('#checkbox-all').prop('checked', true);
-
     update_cart_bar_total();
   }
 
+  // 同步合计金额、商品总点数到页面合计区与底部栏
   function update_cart_bar_total() {
-    $('#cart-bar-total').text($('#cart-totals tr:last td:last').text());
+    var text = $('#cart-totals tr:last td:last').text();
+
+    $('#cart-bar-total').text(text);
+
+    var match = String(text).match(/^([^\d]*)([\d,\.]+)([^\d]*)$/);
+
+    if (match) {
+      $('#cart-grand-left').text(match[1]).toggle(match[1] !== '');
+      $('#cart-grand-amount').text(match[2]);
+      $('#cart-grand-cur').text(match[3]).toggle(match[3] !== '');
+    }
+
+    var count = 0;
+
+    $('#product-table input[name^=\'quantity\']').each(function() {
+      count += parseInt($(this).val(), 10) || 0;
+    });
+
+    $('#cart-grand-count').text(count);
+    $('#cart-head-count').text(count);
   }
 //--></script>
 {{ footer }}

@@ -2,16 +2,21 @@
 <tr class="cart-item" data-cart-id="{{ product.cart_id }}">
   <td>
     <div class="cart-card">
-      <label class="cart-check"><input type="checkbox" class="cart-check-input" value="{{ product.cart_id }}" checked="checked" /><span></span></label>
+      <button type="button" class="cart-del" onclick="cart_remove('{{ product.cart_id }}');" aria-label="{{ text_delete }}"><i class="fa fa-trash-o"></i>{{ text_delete }}</button>
       <a class="cart-thumb" href="{{ product.href }}">
         {% if product.thumb %}<img src="{{ product.thumb }}" alt="{{ product.name }}" />{% endif %}
       </a>
       <div class="cart-info">
         {% if not product.stock %}<span class="cart-nostock">{{ text_no_stock }}</span>{% endif %}
+        {% if product.manufacturer %}<div class="cart-brand">{{ product.manufacturer }}</div>{% endif %}
         <a class="cart-name" href="{{ product.href }}">{{ product.name }}</a>
         {% for option in product.option %}<div class="cart-option">{{ option.name }}: {{ option.value }}</div>{% endfor %}
         {% if product.reward %}<div class="cart-option">{{ product.reward }}</div>{% endif %}
-        <div class="cart-price">{{ product.price }}</div>
+        {% if product.price %}
+        {% set price_parts = helper.price_parts(product.price) %}
+        <div class="cart-price"><span class="cart-unit">{{ text_unit_price }}</span><span class="cart-taxinc">{{ text_tax_included }}</span><b class="cart-amount">{{ price_parts.amount }}</b>{% if price_parts.right %}<span class="cart-cur">{{ price_parts.right }}</span>{% endif %}</div>
+        {% endif %}
+        {% if product.tax_rate %}<div class="cart-tax-rate">{{ text_tax_rate }} {{ product.tax_rate }}%</div>{% endif %}
       </div>
       <div class="cart-qty quantity-wrapper">
         <span class="quantity-down">−</span>
@@ -23,29 +28,27 @@
 </tr>
 {% endfor %}
 {% for voucher in vouchers %}
-<tr class="cart-item">
+<tr class="cart-item cart-item-plain">
   <td>
-    <div class="cart-card">
-      <span class="cart-check"></span>
+    <div class="cart-card cart-card-plain">
       <div class="cart-info">
         <div class="cart-name">{{ voucher.description }}</div>
-        <div class="cart-price">{{ voucher.amount }}</div>
+        <div class="cart-price"><b class="cart-amount">{{ voucher.amount }}</b></div>
       </div>
-      <button type="button" class="cart-remove" onclick="voucher.remove('{{ voucher.key }}');">{{ button_remove }}</button>
+      <button type="button" class="cart-del cart-del-static" onclick="voucher.remove('{{ voucher.key }}');">{{ button_remove }}</button>
     </div>
   </td>
 </tr>
 {% endfor %}
 {% for recharge in recharges %}
-<tr class="cart-item">
+<tr class="cart-item cart-item-plain">
   <td>
-    <div class="cart-card">
-      <span class="cart-check"></span>
+    <div class="cart-card cart-card-plain">
       <div class="cart-info">
         <div class="cart-name">{{ recharge.description }}</div>
-        <div class="cart-price">{{ recharge.amount }}</div>
+        <div class="cart-price"><b class="cart-amount">{{ recharge.amount }}</b></div>
       </div>
-      <button type="button" class="cart-remove" onclick="cart.remove('{{ recharge.key }}');">{{ button_remove }}</button>
+      <button type="button" class="cart-del cart-del-static" onclick="cart.remove('{{ recharge.key }}');">{{ button_remove }}</button>
     </div>
   </td>
 </tr>

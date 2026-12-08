@@ -1,0 +1,285 @@
+{{ header }}
+<div class="cart-page address-form-page">
+  <div class="subhead">
+    <a class="back" href="{{ checkout_url }}">‹</a>
+    <div class="ttl">{{ heading_title }}</div>
+    <span class="act"></span>
+  </div>
+
+  <form id="address-form" class="quick-checkout-wrapper" onsubmit="return false;">
+    <div class="checkout-section" id="address-edit-section">
+      <fieldset>
+        <div class="form-group required name-row">
+          <label class="control-label">{{ text_name }}</label>
+          <div class="name-inputs">
+            <input type="text" name="lastname" value="{{ lastname }}" placeholder="[姓] {{ placeholder_lastname }}" id="input-lastname" class="form-control" />
+            <input type="text" name="firstname" value="{{ firstname }}" placeholder="[名] {{ placeholder_firstname }}" id="input-firstname" class="form-control" />
+          </div>
+        </div>
+
+        <div class="form-group required name-row">
+          <label class="control-label">{{ text_kana }}</label>
+          <div class="name-inputs">
+            <input type="text" name="lastname_kana" value="{{ lastname_kana }}" placeholder="[セイ] {{ placeholder_lastname_kana }}" id="input-lastname-kana" class="form-control" />
+            <input type="text" name="firstname_kana" value="{{ firstname_kana }}" placeholder="[メイ] {{ placeholder_firstname_kana }}" id="input-firstname-kana" class="form-control" />
+          </div>
+        </div>
+
+        <div class="form-group required">
+          <label class="control-label" for="input-postcode-1">{{ entry_postcode }}</label>
+          <div class="postcode-row">
+            <input type="text" name="postcode_1" value="{{ postcode_1 }}" placeholder="123" id="input-postcode-1" class="form-control postcode-part" maxlength="3" inputmode="numeric" />
+            <span class="postcode-sep">-</span>
+            <input type="text" name="postcode_2" value="{{ postcode_2 }}" placeholder="4567" id="input-postcode-2" class="form-control postcode-part postcode-part-2" maxlength="4" inputmode="numeric" />
+            <button type="button" id="button-postcode" class="btn btn-default btn-postcode"><span>{{ text_address_search }}</span><i class="fa fa-search"></i></button>
+          </div>
+          <input type="hidden" name="postcode" value="{{ postcode }}" id="input-postcode" />
+          <div class="field-note">{{ text_postcode_note }}</div>
+        </div>
+
+        <div class="form-group required {{ (not config_select_country) ? 'is-hidden' }}">
+          <label class="control-label" for="input-country">{{ entry_country }}</label>
+          <select name="country_id" id="input-country" class="form-control">
+            <option value="">{{ text_select }}</option>
+            {% for country in countries %}
+            <option value="{{ country.country_id }}" {{ country.country_id == country_id ? 'selected="selected"' }}>{{ country.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group required">
+          <label class="control-label" for="input-zone">{{ entry_zone }}</label>
+          <select name="zone_id" id="input-zone" class="form-control"></select>
+        </div>
+
+        <div class="form-group required">
+          <label class="control-label" for="input-city">{{ entry_city }}</label>
+          <select name="city_id" id="input-city" class="form-control"></select>
+        </div>
+
+        <div class="form-group required">
+          <label class="control-label" for="input-county">{{ entry_county }}</label>
+          <select name="county_id" id="input-county" class="form-control"></select>
+        </div>
+
+        <div class="form-group is-hidden" id="city-text-group">
+          <label class="control-label" for="input-city-text">{{ entry_city }}</label>
+          <input type="text" name="city" value="{{ city }}" id="input-city-text" class="form-control" />
+        </div>
+
+        <div class="form-group required">
+          <label class="control-label" for="input-address-1">{{ entry_address_1 }}</label>
+          <input type="text" name="address_1" value="{{ address_1 }}" placeholder="例：1丁目2-3（番地など）" id="input-address-1" class="form-control" />
+        </div>
+
+        <div class="form-group optional">
+          <label class="control-label" for="input-address-2">{{ entry_address_2 }}</label>
+          <input type="text" name="address_2" value="{{ address_2 }}" placeholder="例：○○マンション 201号室" id="input-address-2" class="form-control" />
+        </div>
+
+        <div class="form-group required">
+          <label class="control-label" for="input-telephone-1">{{ entry_telephone }}</label>
+          <div class="tel-row">
+            <input type="text" name="telephone_1" value="{{ telephone_1 }}" placeholder="0X" id="input-telephone-1" class="form-control" maxlength="3" inputmode="numeric" />
+            <span class="tel-sep">-</span>
+            <input type="text" name="telephone_2" value="{{ telephone_2 }}" placeholder="XXXX" id="input-telephone-2" class="form-control tel-part-2" maxlength="4" inputmode="numeric" />
+            <span class="tel-sep">-</span>
+            <input type="text" name="telephone_3" value="{{ telephone_3 }}" placeholder="XXXX" id="input-telephone-3" class="form-control tel-part-2" maxlength="4" inputmode="numeric" />
+          </div>
+          <div class="field-note">{{ text_telephone_note }}</div>
+        </div>
+
+        <div class="form-group">
+          <label class="control-label">{{ entry_default }}</label>
+          <div class="address-default-row">
+            <label class="radio-inline"><input type="radio" name="default" value="1" {% if default %}checked="checked"{% endif %} /> {{ text_yes }}</label>
+            <label class="radio-inline"><input type="radio" name="default" value="0" {% if not default %}checked="checked"{% endif %} /> {{ text_no }}</label>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+  </form>
+
+  <div class="cart-bar">
+    <button type="button" id="button-submit" class="cart-checkout">{{ button_submit }}</button>
+  </div>
+</div>
+
+<script type="text/javascript"><!--
+$(document).ready(function() {
+  var $form = $('#address-form');
+  var selectedCityId = '{{ city_id }}';
+  var selectedCountyId = '{{ county_id }}';
+
+  var optionHtml = function(list, selectedId) {
+    var html = '<option value="">{{ text_select }}</option>';
+
+    if (list) {
+      for (var i = 0; i < list.length; i++) {
+        html += '<option value="' + list[i]['city_id'] + '"' + (String(list[i]['city_id']) === String(selectedId) ? ' selected="selected"' : '') + '>' + list[i]['name'] + '</option>';
+      }
+    }
+
+    return html;
+  };
+
+  // 都道府県（国家变化）
+  $('select[name="country_id"]').on('change', function() {
+    var countryId = this.value;
+
+    if (!countryId) {
+      return;
+    }
+
+    $.ajax({
+      url: 'index.php?route=account/account/country&country_id=' + countryId,
+      dataType: 'json',
+      success: function(json) {
+        var html = '<option value="">{{ text_select }}</option>';
+
+        if (json['zone']) {
+          for (var i = 0; i < json['zone'].length; i++) {
+            html += '<option value="' + json['zone'][i]['zone_id'] + '"' + (String(json['zone'][i]['zone_id']) === '{{ zone_id }}' ? ' selected="selected"' : '') + '>' + json['zone'][i]['name'] + '</option>';
+          }
+        }
+
+        $('select[name="zone_id"]').html(html).trigger('change');
+      }
+    });
+  });
+
+  // 市区町村（都道府県变化）
+  $('select[name="zone_id"]').on('change', function() {
+    var zoneId = $(this).val();
+
+    if (!zoneId) {
+      return;
+    }
+
+    $.ajax({
+      url: 'index.php?route=account/account/zone&zone_id=' + zoneId + '&is_top=1',
+      dataType: 'json',
+      success: function(json) {
+        var list = json['city'] || [];
+
+        $('select[name="city_id"]').html(optionHtml(list, selectedCityId));
+
+        if (list.length) {
+          $('#city-text-group').addClass('is-hidden');
+          $('select[name="city_id"]').trigger('change');
+        } else {
+          $('#city-text-group').removeClass('is-hidden');
+          $('select[name="county_id"]').html('');
+        }
+      }
+    });
+  });
+
+  // 町域（市区町村变化）
+  $('select[name="city_id"]').on('change', function() {
+    var cityId = $(this).val();
+
+    if (!cityId) {
+      return;
+    }
+
+    $.ajax({
+      url: 'index.php?route=account/account/zone&zone_id=' + cityId + '&is_top=0',
+      dataType: 'json',
+      success: function(json) {
+        $('select[name="county_id"]').html(optionHtml(json['city'] || [], selectedCountyId));
+      }
+    });
+  });
+
+  // 邮编两段同步 + 搜索
+  var $p1 = $('input[name="postcode_1"]');
+  var $p2 = $('input[name="postcode_2"]');
+  var $postcode = $('input[name="postcode"]');
+
+  var syncPostcode = function() {
+    $postcode.val($p1.val().replace(/[^0-9]/g, '') + $p2.val().replace(/[^0-9]/g, ''));
+  };
+
+  $p1.on('input', syncPostcode);
+  $p2.on('input', syncPostcode);
+
+  $('#button-postcode').on('click', function() {
+    var post1 = $p1.val().replace(/[^0-9]/g, '');
+    var post2 = $p2.val().replace(/[^0-9]/g, '');
+
+    if (post1.length !== 3 || post2.length !== 4) {
+      layer.msg('{{ text_postcode_required }}', {shade: 0.3});
+      return;
+    }
+
+    $.ajax({
+      url: 'index.php?route=account/account/postcode&postcode=' + post1 + post2,
+      dataType: 'json',
+      success: function(json) {
+        if (json && json.zone_id > 0) {
+          selectedCityId = json.city_id;
+          selectedCountyId = json.county_id;
+
+          $('select[name="zone_id"]').val(json.zone_id).trigger('change');
+        }
+      }
+    });
+  });
+
+  // 保存
+  $('#button-submit').on('click', function() {
+    $.ajax({
+      url: 'index.php?route=checkout/checkout/save_address&type={{ type }}&address_id={{ address_id ?: 0 }}',
+      type: 'post',
+      dataType: 'json',
+      data: $form.find('input[type="text"], input[type="hidden"], input[type="radio"]:checked, select'),
+      beforeSend: function() {
+        $form.find('.has-error').removeClass('has-error');
+        $form.find('.help-block').remove();
+        layer.load(2, {shade: [0.4, '#fff']});
+      },
+      success: function(json) {
+        layer.closeAll('loading');
+
+        if (json['redirect']) {
+          location = json['redirect'];
+          return;
+        }
+
+        if (json['error']) {
+          var firstError = '';
+
+          $.each(json['error'], function(key, value) {
+            var name = (key === 'telephone') ? 'telephone_1' : key;
+            var $el = $form.find('[name="' + name + '"]').first();
+
+            $el.closest('.form-group').addClass('has-error');
+            $el.closest('.form-group').append('<span class="help-block">' + value + '</span>');
+
+            if (!firstError) {
+              firstError = value;
+            }
+          });
+
+          if (firstError) {
+            layer.msg(firstError, {shade: 0.3});
+          }
+
+          return;
+        }
+
+        location = '{{ checkout_url }}';
+      },
+      error: function() {
+        layer.closeAll('loading');
+        layer.msg('{{ error_nework }}');
+      }
+    });
+  });
+
+  // 初始化（编辑时回填都道府県/市区町村/町域）
+  $('select[name="country_id"]').trigger('change');
+});
+//--></script>
+{{ footer }}

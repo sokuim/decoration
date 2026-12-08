@@ -53,6 +53,8 @@ class ControllerCheckoutCart extends Controller {
 
             $data['products'] = array();
 
+            $data['cart_quantity'] = $this->cart->countProducts();
+
             $products = $this->cart->getProducts();
             foreach ($products as $product) {
                 $product_total = 0;
@@ -129,12 +131,16 @@ class ControllerCheckoutCart extends Controller {
                     $weight = '';
                 }
 
+                $cart_product_meta = $this->getCartProductMeta($product);
+
                 $data['products'][] = array(
                     'cart_id'   => $product['cart_id'],
                     'weight'   => $weight,
                     'thumb'     => $image,
                     'name'      => $product['name'],
                     'model'     => $product['model'],
+                    'manufacturer' => $cart_product_meta['manufacturer'],
+                    'tax_rate'  => $cart_product_meta['tax_rate'],
                     'option'    => $option_data,
                     'quantity'  => $product['quantity'],
                     'stock'     => $product['stock'] ? true : !(!$this->config->get('config_stock_checkout') || $this->config->get('config_stock_warning')),
@@ -374,10 +380,14 @@ class ControllerCheckoutCart extends Controller {
                     }
                 }
 
+                $modal_unit_parts = price_parts($this->currency->format($modal_unit_price, $this->session->data['currency']));
+                $modal_total_parts = price_parts($this->currency->format($modal_total, $this->session->data['currency']));
+
                 $json['modal'] = array(
                     'message'          => t('text_added_to_cart'),
                     'brand'            => $product_info['manufacturer'] ? html_entity_decode($product_info['manufacturer'], ENT_QUOTES, 'UTF-8') : '',
                     'name'             => html_entity_decode($modal_name, ENT_QUOTES, 'UTF-8'),
+                    'href'             => $this->url->link('product/product', 'product_id=' . (int)$this->request->post['product_id']),
                     'options'          => $modal_options,
                     'image'            => $this->model_tool_image->resize($modal_image, 300, 300),
                     'unit_price_label' => t('text_unit_price'),
@@ -385,8 +395,12 @@ class ControllerCheckoutCart extends Controller {
                     'total_label'      => t('text_total'),
                     'tax_included'     => t('text_tax_included'),
                     'unit_price'       => $this->currency->format($modal_unit_price, $this->session->data['currency']),
+                    'unit_price_amount' => $modal_unit_parts['amount'],
+                    'unit_price_symbol' => $modal_unit_parts['right'],
                     'quantity'         => (int)$modal_quantity,
                     'total'            => $this->currency->format($modal_total, $this->session->data['currency']),
+                    'total_amount'     => $modal_total_parts['amount'],
+                    'total_symbol'     => $modal_total_parts['right'],
                     'continue_text'    => t('button_modal_continue'),
                     'checkout_text'    => t('button_proceed_to_order')
                 );
@@ -621,12 +635,16 @@ class ControllerCheckoutCart extends Controller {
                 }
             }
 
+            $cart_product_meta = $this->getCartProductMeta($product);
+
             $data['products'][] = array(
                 'cart_id'   => $product['cart_id'],
                 'thumb'     => $image,
                 'weight'     => $product['weight'],
                 'name'      => $product['name'],
                 'model'     => $product['model'],
+                'manufacturer' => $cart_product_meta['manufacturer'],
+                'tax_rate'  => $cart_product_meta['tax_rate'],
                 'option'    => $option_data,
                 'quantity'  => $product['quantity'],
                 'stock'     => $product['stock'] ? true : !(!$this->config->get('config_stock_checkout') || $this->config->get('config_stock_warning')),
@@ -748,5 +766,31 @@ class ControllerCheckoutCart extends Controller {
 
         // $total = 总金额, $totals = 费用明细
         return array($total, $totals);
+    }
+
+    /**
+     * 购物车商品附加信息：品牌名称与税率（移动端商品卡片展示用）
+     */
+    private function getCartProductMeta($product)
+    {
+        $meta = array(
+            'manufacturer' => '',
+            'tax_rate'     => 0
+        );
+
+        $manufacturer_query = $this->db->query("SELECT m.name FROM " . DB_PREFIX . "product p LEFT JOIN " . DB_PREFIX . "manufacturer m ON (p.manufacturer_id = m.manufacturer_id) WHERE p.product_id = '" . (int)$product['product_id'] . "'");
+
+        if ($manufacturer_query->num_rows && $manufacturer_query->row['name']) {
+            $meta['manufacturer'] = html_entity_decode($manufacturer_query->row['name'], ENT_QUOTES, 'UTF-8');
+        }
+
+        // 取商品税类配置的百分比税率（购物车尚未设置配送地址，不按地区过滤）
+        $tax_query = $this->db->query("SELECT tr2.rate FROM " . DB_PREFIX . "tax_rule tr1 LEFT JOIN " . DB_PREFIX . "tax_rate tr2 ON (tr1.tax_rate_id = tr2.tax_rate_id) WHERE tr1.tax_class_id = '" . (int)$product['tax_class_id'] . "' AND tr2.type = 'P' ORDER BY tr1.priority ASC");
+
+        foreach ($tax_query->rows as $tax_rate) {
+            $meta['tax_rate'] += (float)$tax_rate['rate'];
+        }
+
+        return $meta;
     }
 }

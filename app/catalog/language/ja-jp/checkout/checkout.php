@@ -52,6 +52,7 @@ $_['column_model']                   = '品番';
 $_['column_quantity']                = '数量';
 $_['column_price']                   = '金額';
 $_['column_total']                   = '合計';
+$_['text_sub_total']                 = '小計';
 
 // Entry
 $_['entry_email_address']            = 'メールアドレス';
@@ -71,6 +72,24 @@ $_['text_name']                  = 'お名前';
 $_['text_kana']                  = 'フリガナ';
 $_['text_required']              = '【必須】';
 $_['text_telephone']             = '電話番号';
+$_['text_shipping_address_notice'] = '配送先住所をご入力ください';
+$_['text_default']                 = 'デフォルト';
+$_['text_address_home']            = '自宅';
+$_['text_address_select_title']    = 'お届け先を選択';
+$_['text_address_selected']        = '選択中';
+$_['text_address_select']          = 'この住所を選択';
+$_['text_address_add_new']         = '新しい住所を追加';
+$_['text_address_placeholder']     = '住所を入力してください';
+$_['text_delivery_count']          = 'お届け先1件';
+$_['text_address_owner']           = '依頼主（送り主）';
+$_['text_delivery_to']             = 'お届け先';
+$_['text_ok']                      = 'OK';
+$_['button_change']                = '変更';
+$_['text_telephone_placeholder']   = '例：09012345678（ハイフンなし）';
+$_['text_telephone_note']          = '※半角数字、ハイフンなしで入力してください';
+$_['text_postcode_placeholder']    = '例：123-4567';
+$_['text_postcode_note']           = '※郵便番号から住所を自動入力します';
+$_['text_address_search']          = '住所検索';
 
 $_['entry_address']                  = '住所を選択';
 $_['entry_company']              = '会社名等';

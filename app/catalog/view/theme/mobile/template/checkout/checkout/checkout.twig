@@ -46,15 +46,17 @@ var show_network_toast = function () {
     $(this).toggleClass('active').siblings('li').toggleClass('block');
   });
 
-  // New address
+  // New address（整页编辑）
   {% for type in ['shipping', 'payment'] %}
-    $(document).delegate('#{{ type }}-address-section .btn-new-address', 'click', function() {
-      open_address_form_modal(0, '{{ type }}');
+    $(document).delegate('#{{ type }}-address-section .btn-new-address', 'click', function(e) {
+      e.preventDefault();
+      location = 'index.php?route=checkout/checkout/address_form&type={{ type }}&page=1';
     });
 
-    $(document).delegate('#{{ type }}-address-section .address-action .edit', 'click', function() {
+    $(document).delegate('#{{ type }}-address-section .address-action .edit', 'click', function(e) {
+      e.preventDefault();
       var address_id = parseInt($(this).parents('li').data('address-id'));
-      open_address_form_modal(address_id, '{{ type }}');
+      location = 'index.php?route=checkout/checkout/address_form&type={{ type }}&page=1&address_id=' + address_id;
     });
   {% endfor %}
 
@@ -218,10 +220,69 @@ $(document).delegate('#if-pickup-section input[type="radio"]', 'change', functio
 });
 
 {% if shipping_required %}
-  $(document).delegate('#shipping-address-section ul li .item', 'click', function() {
-    var address_id = $(this).parent().data('address-id');
-    change_address_id('shipping', address_id);
+  $(document).delegate('#shipping-address-section ul li .item', 'click', function(e) {
+    e.preventDefault();
+    open_address_sheet();
   });
+{% endif %}
+
+{% if logged %}
+// 地址选择底部弹层
+var address_sheet_timer;
+
+function open_address_sheet() {
+  clearTimeout(address_sheet_timer);
+
+  var $sheet = $('#address-sheet');
+
+  $sheet.prop('hidden', false);
+  $('body').css('overflow', 'hidden');
+
+  setTimeout(function() {
+    $sheet.addClass('is-open');
+  }, 10);
+}
+
+function close_address_sheet() {
+  var $sheet = $('#address-sheet');
+
+  $sheet.removeClass('is-open');
+  $('body').css('overflow', '');
+
+  address_sheet_timer = setTimeout(function() {
+    $sheet.prop('hidden', true);
+  }, 280);
+}
+
+$(document).on('click', '.address-sheet-close, .address-sheet-overlay', function(e) {
+  e.preventDefault();
+  close_address_sheet();
+});
+
+$(document).on('click', '#address-sheet .address-sheet-select', function(e) {
+  e.preventDefault();
+
+  var address_id = $(this).closest('.address-sheet-item').data('address-id');
+
+  close_address_sheet();
+  change_address_id('shipping', address_id);
+});
+
+$(document).on('click', '#address-sheet .address-sheet-edit', function(e) {
+  e.preventDefault();
+
+  var address_id = parseInt($(this).closest('.address-sheet-item').data('address-id'));
+
+  close_address_sheet();
+  location = 'index.php?route=checkout/checkout/address_form&type=shipping&page=1&address_id=' + address_id;
+});
+
+$(document).on('click', '#address-sheet .address-sheet-add', function(e) {
+  e.preventDefault();
+
+  close_address_sheet();
+  location = 'index.php?route=checkout/checkout/address_form&type=shipping&page=1';
+});
 {% endif %}
 
 {% if payment_address_required %}
@@ -385,6 +446,9 @@ function submit() {
             $('html, body').animate({ scrollTop: 0} , 'fast');
             layer.msg(json['error']['{{ type }}_address']);
           {% else %}
+            $('#address-review').addClass('is-hidden');
+            $('#guest-{{ type }}-address-section').removeClass('is-hidden');
+
             $.each(json['error']['{{ type }}_address'], function (key, value) {
               if (key.indexOf('custom_field') === 0) {
                 var element = $('#guest-{{ type }}-address-section [name^="{{ type }}_address[custom_field][' + key.replace('custom_field_', '') + ']"]').first();

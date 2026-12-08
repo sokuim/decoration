@@ -1,5 +1,6 @@
 {{ header }}
 <div id="product-product" class="pdp">
+  {{ include(helper.template('_partial/breadcrumb')) }}
   {% if images %}
   <div class="pdp-gallery">
     <a href="javascript:void(0)" class="pdp-back">‹</a>
@@ -18,29 +19,41 @@
     </div>
     <span class="pdp-count"><b id="pdp-index">1</b>/{{ images|length }}</span>
   </div>
+  {% if images|length > 1 %}
+  <div class="pdp-thumbs" id="pdp-thumbs">
+    {% for image in images %}
+    <button type="button" class="pdp-thumb{% if loop.first %} is-active{% endif %}" data-index="{{ loop.index0 }}"><img src="{{ image.thumb }}" alt="{{ heading_title }}" loading="lazy" decoding="async"></button>
+    {% endfor %}
+  </div>
+  {% endif %}
   {% endif %}
 
   <div class="pdp-info">
+    <h1 class="pdp-name">{{ heading_title }}</h1>
+    {% if model %}
+    <div class="pdp-model">{{ text_model }} {{ model }}</div>
+    {% endif %}
+    {% if review_status %}
+    <div class="pdp-rating">
+      <span class="stars">
+        {% for i in 1..5 %}<i class="fa fa-star{% if review_average_value < i %} off{% endif %}"></i>{% endfor %}
+      </span>
+      <span class="pdp-rating-score">{{ review_average }}</span>
+      <span class="pdp-rating-count">({{ review_total }})</span>
+    </div>
+    <a class="pdp-review-link" href="{{ helper.url.link('product/product', 'product_id=' ~ product_id) }}#pdp-review"><i class="fa fa-comment-o"></i> {{ text_review_link }} <span class="pdp-review-caret">▾</span></a>
+    {% endif %}
     <div class="pdp-price-row">
       <div class="pdp-price">
+        <span class="price-included">{{ text_tax_included }}</span>
         {% if special %}
-        <span class="now">{{ special }}</span><span class="old">{{ price }}</span>
+        <span class="now">{{ include(helper.template('_partial/product/price_value'), {formatted: special}) }}</span><span class="old">{{ include(helper.template('_partial/product/price_value'), {formatted: price}) }}</span>
         {% else %}
-        <span class="now">{{ price }}</span>
+        <span class="now">{{ include(helper.template('_partial/product/price_value'), {formatted: price}) }}</span>
         {% endif %}
-        <small>{{ text_tax_included }}</small>
       </div>
       <div class="pdp-stock">{{ text_stock }} <b>{{ stock }}</b></div>
     </div>
-    <h1 class="pdp-name">{{ heading_title }}</h1>
-    {% if review_status %}
-    <div class="pdp-review">
-      <span class="stars">
-        {% for i in 1..5 %}<i class="fa fa-star{% if rating < i %} off{% endif %}"></i>{% endfor %}
-      </span>
-      <a href="#pdp-review">{{ reviews }}</a>
-    </div>
-    {% endif %}
     <div class="pdp-meta">
       {% if manufacturer %}
       <span>{{ text_manufacturer }} <a href="{{ manufacturers }}">{{ manufacturer }}</a></span>
@@ -74,107 +87,173 @@
     </div>
   </div>
 
-  {% if model or color or material or accessory or movement or bezel or band or waterproof or feature or hardware or size or weight_value or specification or attribute_groups or shipping_info or return_info %}
-  <div class="pdp-section">
-    <h2 class="pdp-sec-title">{{ tab_attribute }}</h2>
-    {% if model or color or material or accessory or movement or bezel or band or waterproof or feature or hardware or size or weight_value or specification or shipping_info or return_info %}
-    <ul class="pdp-attrs">
-      {% if shipping_info %}
-      <li><span class="pd-attr-label">{{ text_shipping_info }}</span><span class="pd-attr-value">{{ shipping_info }}</span></li>
-      {% endif %}
-      {% if return_info %}
-      <li><span class="pd-attr-label">{{ text_return_info }}</span><span class="pd-attr-value">{{ return_info }}</span></li>
-      {% endif %}
-      {% if model %}
-      <li><span class="pd-attr-label">{{ text_model }}</span><span class="pd-attr-value">{{ model }}</span></li>
-      {% endif %}
-      {% if material %}
-      <li><span class="pd-attr-label">{{ text_material }}</span><span class="pd-attr-value">{{ material }}</span></li>
-      {% endif %}
-      {% if size %}
-      <li><span class="pd-attr-label">{{ text_size }}</span><span class="pd-attr-value">{{ size }}</span></li>
-      {% endif %}
-      {% if color %}
-      <li><span class="pd-attr-label">{{ text_color }}</span><span class="pd-attr-value">{{ color }}</span></li>
-      {% endif %}
-      {% if hardware %}
-      <li><span class="pd-attr-label">{{ text_hardware }}</span><span class="pd-attr-value">{{ hardware }}</span></li>
-      {% endif %}
-      {% if movement %}
-      <li><span class="pd-attr-label">{{ text_movement }}</span><span class="pd-attr-value">{{ movement }}</span></li>
-      {% endif %}
-      {% if bezel %}
-      <li><span class="pd-attr-label">{{ text_bezel }}</span><span class="pd-attr-value">{{ bezel }}</span></li>
-      {% endif %}
-      {% if band %}
-      <li><span class="pd-attr-label">{{ text_band }}</span><span class="pd-attr-value">{{ band }}</span></li>
-      {% endif %}
-      {% if waterproof %}
-      <li><span class="pd-attr-label">{{ text_waterproof }}</span><span class="pd-attr-value">{{ waterproof }}</span></li>
-      {% endif %}
-      {% if feature %}
-      <li><span class="pd-attr-label">{{ text_feature }}</span><span class="pd-attr-value">{{ feature }}</span></li>
-      {% endif %}
-      {% if specification %}
-      <li><span class="pd-attr-label">{{ text_specification }}</span><span class="pd-attr-value">{{ specification }}</span></li>
-      {% endif %}
-      {% if weight_value %}
-      <li><span class="pd-attr-label">{{ text_weight_label }}</span><span class="pd-attr-value">{{ weight_value }}</span></li>
-      {% endif %}
-      {% if accessory %}
-      <li><span class="pd-attr-label">{{ text_accessory }}</span><span class="pd-attr-value">{{ accessory }}</span></li>
-      {% endif %}
-    </ul>
-    {% endif %}
-    {% if attribute_groups %}
-    <table class="pdp-spec">
-      {% for attribute_group in attribute_groups %}
-      <tbody>
-        <tr class="group"><td colspan="2">{{ attribute_group.name }}</td></tr>
-        {% for attribute in attribute_group.attribute %}
-        <tr><th>{{ attribute.name }}</th><td>{{ attribute.text }}</td></tr>
-        {% endfor %}
-      </tbody>
+  {% if delivery_notices %}
+  <div class="pdp-section pdp-delivery">
+    <h2 class="pdp-sec-title">{{ text_delivery_notice_title }}</h2>
+    <ul class="pdp-delivery-list">
+      {% for delivery_notice in delivery_notices %}
+      <li>{{ delivery_notice }}</li>
       {% endfor %}
-    </table>
-    {% endif %}
+    </ul>
   </div>
   {% endif %}
 
-  <div class="pdp-section">
-    <h2 class="pdp-sec-title">{{ tab_description }}</h2>
-    <div class="pdp-desc">{{ description }}</div>
-  </div>
-
-  {% if review_status %}
-  <div class="pdp-section" id="pdp-review">
-    <h2 class="pdp-sec-title">{{ text_review_title }}</h2>
-    <form class="pdp-review-form" id="form-review">
+  {% if model or spec_attributes or tags or attribute_groups or shipping_info or return_info or review_status %}
+  <div class="pdp-section pdp-tabs-section">
+    <ul class="pdp-tabs">
+      <li class="active"><button type="button" data-tab="pdp-tab-detail">{{ tab_description }}</button></li>
+      {% if review_status %}
+      <li><button type="button" data-tab="pdp-review">{{ tab_review }}</button></li>
+      {% endif %}
+    </ul>
+    <div class="pdp-tab-pane active" id="pdp-tab-detail">
+      {% if model or spec_attributes or tags or shipping_info or return_info or attribute_groups %}
+      <h2 class="pdp-sec-title">{{ text_product_detail }}</h2>
+      {% if model or spec_attributes or tags or shipping_info or return_info %}
+      <ul class="pdp-attrs">
+        {% if shipping_info %}
+        <li><span class="pd-attr-label">{{ text_shipping_info }}</span><span class="pd-attr-value">{{ shipping_info }}</span></li>
+        {% endif %}
+        {% if return_info %}
+        <li><span class="pd-attr-label">{{ text_return_info }}</span><span class="pd-attr-value">{{ return_info }}</span></li>
+        {% endif %}
+        {% if model %}
+        <li><span class="pd-attr-label">{{ text_model }}</span><span class="pd-attr-value">{{ model }}</span></li>
+        {% endif %}
+        {% for spec_attribute in spec_attributes %}
+        <li><span class="pd-attr-label">{{ spec_attribute.label }}{% if spec_attribute.label %}：{% endif %}</span><span class="pd-attr-value">{{ spec_attribute.value }}</span></li>
+        {% endfor %}
+        {% if tags %}
+        <li><span class="pd-attr-label">{{ text_tags }}</span><span class="pd-attr-value">{% for tag in tags %}{{ tag.tag }}{% if not loop.last %}、{% endif %}{% endfor %}</span></li>
+        {% endif %}
+      </ul>
+      {% endif %}
+      {% if attribute_groups %}
+      <table class="pdp-spec">
+        {% for attribute_group in attribute_groups %}
+        <tbody>
+          <tr class="group"><td colspan="2">{{ attribute_group.name }}</td></tr>
+          {% for attribute in attribute_group.attribute %}
+          <tr><th>{{ attribute.name }}</th><td>{{ attribute.text }}</td></tr>
+          {% endfor %}
+        </tbody>
+        {% endfor %}
+      </table>
+      {% endif %}
+      {% endif %}
+    </div>
+    {% if review_status %}
+    <div class="pdp-tab-pane" id="pdp-review">
+      <h2 class="pdp-sec-title">{{ text_review_title }}</h2>
+      <div class="pdp-review-summary">
+        <p class="pdp-review-note">{{ text_review_summary_note }}</p>
+        <div class="pdp-review-summary-inner">
+          <div class="pdp-review-average">
+            <span class="pdp-review-average-label">{{ text_review_average }}</span>
+            <span class="pdp-review-stars">{% for i in 1..5 %}<i class="fa fa-star{% if review_average_value < i %} off{% endif %}"></i>{% endfor %}</span>
+            <span class="pdp-review-score">{{ review_average }}</span>
+            <span class="pdp-review-count">({{ review_total }})</span>
+          </div>
+          <div class="pdp-review-breakdown">
+            <h3>{{ text_review_breakdown }}</h3>
+            {% for stat in review_stats %}
+            <div class="pdp-review-row">
+              <span class="pdp-review-stars">{% for i in 1..5 %}<i class="fa fa-star{% if i > stat.rating %} off{% endif %}"></i>{% endfor %}</span>
+              <span class="pdp-review-bar"><span class="pdp-review-bar-fill" style="width:{{ stat.percent }}%"></span></span>
+              <span class="pdp-review-num">({{ stat.total }})</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
       <div id="review"></div>
-      {{ include(helper.template('_partial/product/review_form')) }}
-    </form>
+    </div>
+    {% endif %}
   </div>
   {% endif %}
 
   {% if products %}
   <div class="pdp-section">
     <h2 class="pdp-sec-title">{{ text_related }}</h2>
-    <div class="row pdp-related">
-      {% for product in products %}
-      <div class="col-xs-6">
-        {{ include(helper.template('_partial/product/product_single')) }}
+    <div id="pdp-related-swiper" class="swiper-container rv-swiper">
+      <div class="swiper-wrapper">
+        {% for product in products %}
+        <div class="swiper-slide">
+          <article class="rv-card">
+            <button type="button" class="rv-fav wishlist-toggle" data-product-id="{{ product.product_id }}" aria-label="{{ product.name }}">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9 3 6.2 5.1 4.2 7.8 4.2c1.5 0 3 .7 4.2 2 1.2-1.3 2.7-2 4.2-2 2.7 0 4.8 2 4.8 4.7 0 3.3-3 6-7.7 10.2L12 20.3z"/></svg>
+            </button>
+            <a class="rv-image" href="{{ product.href }}" title="{{ product.name }}">
+              <img src="{{ product.thumb }}" alt="{{ product.name }}" loading="lazy"/>
+            </a>
+            <div class="rv-body">
+              <h3 class="rv-name"><a href="{{ product.href }}" title="{{ product.name }}">{{ product.name }}</a></h3>
+              {% if product.price %}
+              <p class="rv-price"><span class="rv-tax">{{ text_tax_included }}</span><span class="rv-amount">{{ product.special ?: product.price }}</span></p>
+              {% endif %}
+            </div>
+          </article>
+        </div>
+        {% endfor %}
       </div>
-      {% endfor %}
     </div>
+  </div>
+  <script type="text/javascript"><!--
+  jQuery(document).ready(function($) {
+    if (typeof Swiper !== 'undefined') {
+      new Swiper('#pdp-related-swiper', {
+        slidesPerView: 2.2,
+        spaceBetween: 14,
+        slidesPerGroup: 1,
+        watchOverflow: true
+      });
+    }
+
+    // 收藏/取消收藏切换
+    $('#pdp-related-swiper').on('click', '.wishlist-toggle', function() {
+      var $btn = $(this);
+      var product_id = $btn.attr('data-product-id');
+
+      if ($btn.hasClass('is-active')) {
+        wishlist.remove(product_id, false);
+        $btn.removeClass('is-active');
+      } else {
+        wishlist.add(product_id, false);
+        $btn.addClass('is-active');
+      }
+    });
+  });
+  --></script>
+  {% endif %}
+
+  {% if recently_viewed %}
+  <div class="pdp-section pdp-recently">
+    {{ recently_viewed }}
   </div>
   {% endif %}
 
   <div class="pdp-bar">
-    <button type="button" class="pdp-icon" title="{{ button_wishlist }}" onclick="wishlist.add('{{ product_id }}');"><i class="fa fa-heart-o"></i><span>{{ text_favorite }}</span></button>
-    <a class="pdp-icon" href="{{ helper.url.link('checkout/cart') }}"><i class="fa fa-shopping-cart"></i><span>{{ text_cart }}</span></a>
+    <button type="button" class="pdp-icon pdp-fav{% if in_wishlist %} is-active{% endif %}" data-product-id="{{ product_id }}" aria-pressed="{{ in_wishlist ? 'true' : 'false' }}" title="{{ button_wishlist }}"><i class="fa {% if in_wishlist %}fa-heart{% else %}fa-heart-o{% endif %}"></i><span>{{ text_favorite }}</span></button>
     <button type="button" id="button-cart" class="pdp-cta" data-loading-text="{{ text_loading }}">{{ button_cart }}</button>
     <button type="button" id="button-buy-now" class="pdp-cta buy">{{ text_buy_now }}</button>
   </div>
+  <script type="text/javascript"><!--
+  jQuery(document).ready(function($) {
+    // 收藏切换：空心/实心心形 + 背景色区分（与 Web 端一致）
+    $('.pdp-fav').on('click', function() {
+      var $btn = $(this);
+      var product_id = $btn.attr('data-product-id');
+
+      if ($btn.hasClass('is-active')) {
+        wishlist.remove(product_id, false);
+        $btn.removeClass('is-active').attr('aria-pressed', 'false').find('i').removeClass('fa-heart').addClass('fa-heart-o');
+      } else {
+        wishlist.add(product_id, false);
+        $btn.addClass('is-active').attr('aria-pressed', 'true').find('i').removeClass('fa-heart-o').addClass('fa-heart');
+      }
+    });
+  });
+  --></script>
 </div>
 <script type="text/javascript"><!--
   jQuery(document).ready(function($) {
@@ -183,6 +262,58 @@
         history.back();
       } else {
         location = '{{ helper.url.link('common/home') }}';
+      }
+    });
+
+    // 评论列表（评论填写已移至订单中心）
+    $('#review').load('index.php?route=product/product/review&product_id={{ product_id }}');
+
+    // 评论分页：AJAX 加载并在分页后定位到评论区顶部
+    $('#review').on('click', '.pagination a', function(e) {
+      e.preventDefault();
+
+      $('#review').load($(this).attr('href'), function() {
+        var target = document.getElementById('pdp-review');
+        var offset = ($('.hd').outerHeight() || 0) + 10;
+
+        window.scrollTo({
+          top: target.getBoundingClientRect().top + window.pageYOffset - offset,
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    // 商品情報 / レビュー 选项卡
+    $('.pdp-tabs button').on('click', function() {
+      var tab = $(this).data('tab');
+
+      $('.pdp-tabs li').removeClass('active');
+      $(this).parent().addClass('active');
+      $('.pdp-tab-pane').removeClass('active');
+      $('#' + tab).addClass('active');
+    });
+
+    // 评论入口：切换到评论选项卡并滑动到评论区域
+    $('.pdp-review-link').on('click', function(e) {
+      var target = document.getElementById('pdp-review');
+
+      if (!target) {
+        return;
+      }
+
+      e.preventDefault();
+
+      $('.pdp-tabs button[data-tab="pdp-review"]').trigger('click');
+
+      var offset = ($('.hd').outerHeight() || 0) + 10;
+
+      window.scrollTo({
+        top: target.getBoundingClientRect().top + window.pageYOffset - offset,
+        behavior: 'smooth'
+      });
+
+      if (history.replaceState) {
+        history.replaceState(null, '', location.pathname + location.search + '#pdp-review');
       }
     });
 
@@ -210,7 +341,9 @@
         }
       }
 
-      $('#pdp-index').text(Math.min(Math.max(index, 1), slideTotal));
+      var current = Math.min(Math.max(index, 1), slideTotal);
+      $('#pdp-index').text(current);
+      $('#pdp-thumbs .pdp-thumb').removeClass('is-active').eq(current - 1).addClass('is-active');
     };
 
     // 初始定位到第一张真实图片（最前面是末图克隆页）
@@ -226,6 +359,21 @@
     $('#pdp-slides').on('scroll', function() {
       clearTimeout(slideTimer);
       slideTimer = setTimeout(updateSlideIndex, 120);
+    });
+
+    // 点击缩略图直接切换到大图，并立即更新选中态
+    $('#pdp-thumbs').on('click', '.pdp-thumb', function() {
+      var target = parseInt($(this).attr('data-index'), 10);
+
+      if (isNaN(target)) {
+        return;
+      }
+
+      var left = (slideTotal > 1 ? target + 1 : target) * slides.clientWidth;
+
+      slides.scrollLeft = left;
+      $('#pdp-index').text(target + 1);
+      $('#pdp-thumbs .pdp-thumb').removeClass('is-active').eq(target).addClass('is-active');
     });
 
     $('#product .quantity-input-wrapper a').click(function(e) {
@@ -260,11 +408,32 @@
         data: productData(),
         dataType: 'json',
         success: function(json) {
-          $('.text-danger').remove();
+          $('.text-danger, .option-tooltip').remove();
 
           if (json['error'] && json['error']['option']) {
             for (var i in json['error']['option']) {
-              $('#input-option' + i.replace('_', '-')).after('<div class="text-danger">' + json['error']['option'][i] + '</div>');
+              var element = $('#input-option' + i.replace('_', '-'));
+              var optionGroup = element.closest('.option-radio');
+
+              if (optionGroup.length) {
+                var tooltip = $('<div class="option-tooltip">' + json['error']['option'][i] + '</div>');
+                var firstRadio = optionGroup.find('.radio').first();
+
+                optionGroup.append(tooltip);
+
+                if (firstRadio.length) {
+                  var groupRect = optionGroup[0].getBoundingClientRect();
+                  var radioRect = firstRadio[0].getBoundingClientRect();
+
+                  tooltip.css('left', (radioRect.left - groupRect.left + radioRect.width / 2) + 'px');
+                }
+
+                tooltip.delay(3000).fadeOut(200, function() {
+                  $(this).remove();
+                });
+              } else {
+                element.after('<div class="text-danger">' + json['error']['option'][i] + '</div>');
+              }
             }
             return;
           }

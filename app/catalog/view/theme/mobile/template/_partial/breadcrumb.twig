@@ -8,4 +8,44 @@
   {% endif %}
   {% endfor %}
   </ol>
+  <div class="breadcrumb-scrollbar" aria-hidden="true"><span class="breadcrumb-scrollbar-thumb"></span></div>
 </nav>
+<script type="text/javascript">
+(function() {
+  var nav = document.querySelector('.breadcrumb');
+
+  if (!nav) {
+    return;
+  }
+
+  var list = nav.querySelector('ol');
+  var bar = nav.querySelector('.breadcrumb-scrollbar');
+  var thumb = nav.querySelector('.breadcrumb-scrollbar-thumb');
+
+  if (!list || !bar || !thumb) {
+    return;
+  }
+
+  var update = function() {
+    var max = list.scrollWidth - list.clientWidth;
+
+    if (max <= 1) {
+      bar.classList.remove('is-scrollable');
+      return;
+    }
+
+    var barWidth = bar.clientWidth;
+    var width = Math.max(24, barWidth * list.clientWidth / list.scrollWidth);
+    var left = (barWidth - width) * (list.scrollLeft / max);
+
+    bar.classList.add('is-scrollable');
+    thumb.style.width = width + 'px';
+    thumb.style.transform = 'translateX(' + left + 'px)';
+  };
+
+  list.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  window.addEventListener('load', update);
+  update();
+})();
+</script>
