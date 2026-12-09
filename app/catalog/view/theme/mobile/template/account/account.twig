@@ -48,7 +48,9 @@
         {% if reward %}
         <li><a href="{{ reward }}"><i class="iconfont">&#xe619;</i><span>{{ text_reward }}</span><span class="chev">›</span></a></li>
         {% endif %}
+        {% if return %}
         <li><a href="{{ return }}"><i class="iconfont">&#xe604;</i><span>{{ text_return }}</span><span class="chev">›</span></a></li>
+        {% endif %}
         <li><a href="{{ transaction }}"><i class="iconfont">&#xe691;</i><span>{{ text_transaction }}</span><span class="chev">›</span></a></li>
       </ul>
     </div>

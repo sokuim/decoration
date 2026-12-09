@@ -22,7 +22,7 @@
         <b>{{ order.products }}</b>
       </div>
       <div class="order-foot">
-        <b class="order-total">{{ order.total }}</b>
+        <b class="order-total">{{ include(helper.template('_partial/product/price_value'), {formatted: order.total}) }}</b>
         <span class="order-view">{{ button_view }} ›</span>
       </div>
     </a>

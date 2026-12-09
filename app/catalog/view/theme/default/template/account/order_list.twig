@@ -32,7 +32,7 @@
               <td class="text-left">{{ order.name }}</td>
               <td class="text-right">{{ order.products }}</td>
               <td class="text-left">{{ order.status }}</td>
-              <td class="text-right">{{ order.total }}</td>
+              <td class="text-right">{{ include(helper.template('_partial/product/price_value'), {formatted: order.total}) }}</td>
               <td class="text-left">{{ order.date_added }}</td>
               <td class="text-center"><a href="{{ order.view }}" title="{{ button_view }}">[{{ button_view }}]</a></td>
             </tr>

@@ -7,7 +7,7 @@ $_['direction'] = 'ltr';
 $_['date_format_short'] = 'd/m/Y';
 $_['date_format_long'] = 'Y年m月d日';
 $_['time_format'] = 'h:i:s A';
-$_['datetime_format'] = 'd/m/Y H:i:s';
+$_['datetime_format'] = 'Y年n月j日 H:i';
 $_['decimal_point'] = '.';
 $_['thousand_point'] = ',';
 

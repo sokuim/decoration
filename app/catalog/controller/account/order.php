@@ -179,6 +179,8 @@ class ControllerAccountOrder extends Controller {
 
 			$products = $this->model_account_order->getOrderProducts($this->request->get['order_id']);
 
+			$can_review = $this->config->get('config_review_status') && in_array($order_info['order_status_id'], (array)$this->config->get('config_complete_status'));
+
 			foreach ($products as $product) {
 				$option_data = array();
 
@@ -211,6 +213,18 @@ class ControllerAccountOrder extends Controller {
 					$reorder = '';
 				}
 
+				if ($this->config->get('config_return_status') === '0') {
+					$return = '';
+				} else {
+					$return = $this->url->link('account/return/add', 'order_id=' . $order_info['order_id'] . '&product_id=' . $product['product_id']);
+				}
+
+				if ($can_review && $product_info) {
+					$review = $this->url->link('account/order/review', 'order_id=' . $order_info['order_id'] . '&order_product_id=' . $product['order_product_id']);
+				} else {
+					$review = '';
+				}
+
 				$data['products'][] = array(
 					'name'     => $product['name'],
 					'model'    => $product['model'],
@@ -220,40 +234,9 @@ class ControllerAccountOrder extends Controller {
 					'price'    => $this->currency->format($product['price'] + ($this->config->get('config_tax') ? $product['tax'] : 0), $order_info['currency_code'], $order_info['currency_value']),
 					'total'    => $this->currency->format($product['total'] + ($this->config->get('config_tax') ? ($product['tax'] * $product['quantity']) : 0), $order_info['currency_code'], $order_info['currency_value']),
 					'reorder'  => $reorder,
-					'return'   => $this->url->link('account/return/add', 'order_id=' . $order_info['order_id'] . '&product_id=' . $product['product_id'])
+					'return'   => $return,
+					'review'   => $review
 				);
-
-				if ($product_info) {
-					$review_option_text = array();
-
-					foreach ($option_data as $option_item) {
-						$review_option_text[] = $option_item['name'] . '：' . $option_item['value'];
-					}
-
-					$data['review_products'][] = array(
-						'order_product_id' => $product['order_product_id'],
-						'product_id'       => $product['product_id'],
-						'name'             => $product['name'],
-						'options'          => implode('、', $review_option_text)
-					);
-				}
-			}
-
-			// 商品评论：仅已完成订单可提交
-			$this->load->language('product/product');
-
-			$data['can_review'] = $this->config->get('config_review_status') && in_array($order_info['order_status_id'], (array)$this->config->get('config_complete_status'));
-
-			$data['review_name'] = trim($this->customer->getFirstName() . ' ' . $this->customer->getLastName());
-
-			if ($data['can_review'] && isset($data['review_products']) && $data['review_products']) {
-				if ($this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('review', (array)$this->config->get('config_captcha_page'))) {
-					$data['captcha'] = $this->load->controller('extension/captcha/' . $this->config->get('config_captcha'));
-				} else {
-					$data['captcha'] = '';
-				}
-			} else {
-				$data['can_review'] = false;
 			}
 
 			// Voucher
@@ -308,6 +291,95 @@ class ControllerAccountOrder extends Controller {
 		} else {
 			return new Action('error/not_found');
 		}
+	}
+
+	public function review() {
+		$this->load->language('account/order');
+		$this->load->language('product/product');
+
+		if (!$this->customer->isLogged()) {
+			$this->session->data['redirect'] = $this->url->link('account/order', '', true);
+
+			$this->response->redirect($this->url->link('account/login', '', true));
+		}
+
+		$order_id = isset($this->request->get['order_id']) ? (int)$this->request->get['order_id'] : 0;
+		$order_product_id = isset($this->request->get['order_product_id']) ? (int)$this->request->get['order_product_id'] : 0;
+
+		$this->load->model('account/order');
+		$this->load->model('catalog/product');
+		$this->load->model('tool/image');
+
+		$order_info = $this->model_account_order->getOrder($order_id);
+
+		$order_product_info = $order_info ? $this->model_account_order->getOrderProduct($order_id, $order_product_id) : array();
+
+		if (!$order_product_info || !$this->config->get('config_review_status') || !in_array($order_info['order_status_id'], (array)$this->config->get('config_complete_status'))) {
+			$this->response->redirect($this->url->link('account/order', '', true));
+		}
+
+		$product_info = $this->model_catalog_product->getProduct($order_product_info['product_id']);
+
+		$this->document->setTitle($this->language->get('text_write'));
+
+		$data['breadcrumbs'] = array();
+
+		$data['breadcrumbs'][] = array(
+			'text' => $this->language->get('text_home'),
+			'href' => $this->url->link('common/home')
+		);
+
+		$data['breadcrumbs'][] = array(
+			'text' => $this->language->get('text_account'),
+			'href' => $this->url->link('account/account')
+		);
+
+		$data['breadcrumbs'][] = array(
+			'text' => $this->language->get('heading_title'),
+			'href' => $this->url->link('account/order')
+		);
+
+		$data['breadcrumbs'][] = array(
+			'text' => $this->language->get('text_order'),
+			'href' => $this->url->link('account/order/info', 'order_id=' . $order_id)
+		);
+
+		$data['breadcrumbs'][] = array(
+			'text' => $this->language->get('text_write'),
+			'href' => $this->url->link('account/order/review', 'order_id=' . $order_id . '&order_product_id=' . $order_product_id)
+		);
+
+		$option_data = array();
+
+		foreach ($this->model_account_order->getOrderOptions($order_id, $order_product_id) as $option) {
+			if ($option['type'] != 'file') {
+				$option_data[] = $option['name'] . '：' . $option['value'];
+			}
+		}
+
+		$data['product_name'] = $order_product_info['name'];
+		$data['product_options'] = implode(' / ', $option_data);
+		$data['product_thumb'] = $product_info ? $this->model_tool_image->resize($product_info['image'], 160, 160) : '';
+		$data['review_name'] = trim($this->customer->getFirstName() . ' ' . $this->customer->getLastName());
+		$data['order_id'] = $order_id;
+		$data['order_product_id'] = $order_product_id;
+		$data['product_id'] = $order_product_info['product_id'];
+		$data['back'] = $this->url->link('account/order/info', 'order_id=' . $order_id);
+
+		if ($this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('review', (array)$this->config->get('config_captcha_page'))) {
+			$data['captcha'] = $this->load->controller('extension/captcha/' . $this->config->get('config_captcha'));
+		} else {
+			$data['captcha'] = '';
+		}
+
+		$data['column_left'] = $this->load->controller('common/column_left');
+		$data['column_right'] = $this->load->controller('common/column_right');
+		$data['content_top'] = $this->load->controller('common/content_top');
+		$data['content_bottom'] = $this->load->controller('common/content_bottom');
+		$data['footer'] = $this->load->controller('common/footer');
+		$data['header'] = $this->load->controller('common/header');
+
+		$this->response->setOutput($this->load->view('account/order_review', $data));
 	}
 
 	public function reorder() {

@@ -57,18 +57,19 @@
         <div class="detail-product-main">
           <div class="detail-product-head">
             <div class="detail-product-name">{{ product.name }}</div>
-            <div class="detail-product-total">{{ product.total }}</div>
+            <div class="detail-product-total">{{ include(helper.template('_partial/product/price_value'), {formatted: product.total}) }}</div>
           </div>
           {% for option in product.option %}
           <div class="detail-product-option">{{ option.name }}: {{ option.value }}</div>
           {% endfor %}
-          <div class="detail-product-meta">{{ product.quantity }} × {{ product.price }}</div>
+          <div class="detail-product-meta">{{ product.quantity }} × {{ include(helper.template('_partial/product/price_value'), {formatted: product.price}) }}</div>
         </div>
         <div class="detail-product-actions">
           {% if product.reorder %}
           <a href="{{ product.reorder }}" class="detail-action"><i class="fa fa-shopping-cart"></i> {{ button_reorder }}</a>
           {% endif %}
-          <a href="{{ product.return }}" class="detail-action"><i class="fa fa-reply"></i> {{ button_return }}</a>
+          {% if product.return %}<a href="{{ product.return }}" class="detail-action"><i class="fa fa-reply"></i> {{ button_return }}</a>{% endif %}
+          {% if product.review %}<a href="{{ product.review }}" class="detail-action"><i class="fa fa-comment-o"></i> {{ button_review }}</a>{% endif %}
         </div>
       </div>
       {% endfor %}
@@ -77,9 +78,9 @@
         <div class="detail-product-main">
           <div class="detail-product-head">
             <div class="detail-product-name">{{ voucher.description }}</div>
-            <div class="detail-product-total">{{ voucher.amount }}</div>
+            <div class="detail-product-total">{{ include(helper.template('_partial/product/price_value'), {formatted: voucher.amount}) }}</div>
           </div>
-          <div class="detail-product-meta">1 × {{ voucher.amount }}</div>
+          <div class="detail-product-meta">1 × {{ include(helper.template('_partial/product/price_value'), {formatted: voucher.amount}) }}</div>
         </div>
       </div>
       {% endfor %}
@@ -90,7 +91,7 @@
       {% for total in totals %}
       <div class="detail-row{% if loop.last %} grand{% endif %}">
         <span>{{ total.title }}</span>
-        <b>{{ total.text }}</b>
+        <b>{{ include(helper.template('_partial/product/price_value'), {formatted: total.text}) }}</b>
       </div>
       {% endfor %}
     </div>

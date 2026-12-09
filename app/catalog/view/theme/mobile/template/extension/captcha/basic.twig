@@ -3,7 +3,7 @@
     {% if route|slice(0, 9) == 'checkout/' %}
       <label class="control-label" for="input-payment-captcha">{{ entry_captcha }}</label>
       <input type="text" name="captcha" id="input-payment-captcha" class="form-control" autocomplete="off" />
-      <img src="index.php?route=extension/captcha/basic/captcha" width="150" height="35" alt="" />
+      <img src="index.php?route=extension/captcha/basic/captcha" width="150" height="35" alt="" style="cursor:pointer" onclick="this.src='index.php?route=extension/captcha/basic/captcha&t=' + new Date().getTime();" />
     {% elseif route == 'product/product' %}
       <div class="col-sm-12">
         <label class="control-label" for="input-captcha">{{ entry_captcha }}</label>
@@ -15,7 +15,7 @@
             {% endif %}
           </div>
           <div class="col-xs-6 col-sm-2">
-            <img src="index.php?route=extension/captcha/basic/captcha" width="150" height="35" alt="" />
+            <img src="index.php?route=extension/captcha/basic/captcha" width="150" height="35" alt="" style="cursor:pointer" onclick="this.src='index.php?route=extension/captcha/basic/captcha&t=' + new Date().getTime();" />
           </div>
         </div>
       </div>
@@ -25,7 +25,7 @@
         <div class="input-captcha-wrap">
           <input type="text" name="captcha" id="input-captcha" class="form-control" />
           <div class="captcha-img">
-            <img src="index.php?route=extension/captcha/basic/captcha" width="150" height="35" alt="" class="img-responsive" />
+            <img src="index.php?route=extension/captcha/basic/captcha" width="150" height="35" alt="" class="img-responsive" style="cursor:pointer" onclick="this.src='index.php?route=extension/captcha/basic/captcha&t=' + new Date().getTime();" />
           </div>
         </div>
         {% if error_captcha %}

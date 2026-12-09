@@ -1,0 +1,97 @@
+{{ header }}
+<div id="account-order-review" class="container">
+  {{ include(helper.template('_partial/breadcrumb')) }}
+  <div id="content">
+    {{ content_top }}
+    <div class="review-product">
+      {% if product_thumb %}
+      <a href="{{ back }}" class="review-product-thumb"><img src="{{ product_thumb }}" alt="{{ product_name }}" /></a>
+      {% endif %}
+      <div class="review-product-info">
+        <div class="review-product-name">{{ product_name }}</div>
+        {% if product_options %}<div class="review-product-options">{{ product_options }}</div>{% endif %}
+      </div>
+    </div>
+    <form id="form-order-review" class="review-form">
+      <input type="hidden" name="name" value="{{ review_name }}" />
+      <input type="hidden" name="order_id" value="{{ order_id }}" />
+      <input type="hidden" name="order_product_id" value="{{ order_product_id }}" />
+      <div class="review-textarea-wrap">
+        <textarea name="text" id="input-review-text" placeholder="{{ text_review_placeholder }}"></textarea>
+      </div>
+      <div class="review-rating">
+        <span class="review-rating-label">{{ text_rating_label }}</span>
+        <span class="review-stars-wrap">
+          <span class="review-stars" id="review-stars">
+            {% set rating_texts = [text_rating_1, text_rating_2, text_rating_3, text_rating_4, text_rating_5] %}
+            {% for i in 1..5 %}
+            <a href="javascript:;" class="review-star is-active" data-value="{{ i }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.62l-5.88 3.09 1.12-6.55L2.48 9.52l6.58-.96L12 2.6z"/></svg><span class="review-tip">{{ rating_texts[i - 1] }}</span></a>
+            {% endfor %}
+          </span>
+        </span>
+        <input type="hidden" name="rating" id="input-review-rating" value="5" />
+      </div>
+      {{ captcha }}
+      <div class="review-anonymous">{{ text_review_anonymous }}</div>
+      <div class="review-submit">
+        <button type="button" id="button-order-review" class="btn btn-primary">{{ button_publish }}</button>
+      </div>
+    </form>
+    {{ content_bottom }}
+  </div>
+</div>
+<script type="text/javascript"><!--
+jQuery(document).ready(function($) {
+  var $form = $('#form-order-review');
+  var $stars = $form.find('.review-star');
+  var $ratingInput = $('#input-review-rating');
+
+  function setRating(value) {
+    $stars.each(function() {
+      $(this).toggleClass('is-active', Number($(this).attr('data-value')) <= value);
+    });
+  }
+
+  $stars.on('mouseenter', function() {
+    setRating(Number($(this).attr('data-value')));
+  }).on('mouseleave', function() {
+    setRating(Number($ratingInput.val()));
+  }).on('click', function() {
+    $ratingInput.val($(this).attr('data-value'));
+    setRating(Number($(this).attr('data-value')));
+  });
+
+  $('#button-order-review').on('click', function() {
+    var $button = $(this);
+
+    $.ajax({
+      url: 'index.php?route=product/product/write&product_id={{ product_id }}',
+      type: 'post',
+      data: $form.serialize(),
+      dataType: 'json',
+      beforeSend: function() {
+        $button.button('loading');
+      },
+      complete: function() {
+        $button.button('reset');
+      },
+      success: function(json) {
+        $('.alert-dismissible').remove();
+
+        if (json['error']) {
+          layer.msg(json['error']);
+        }
+
+        if (json['success']) {
+          layer.msg(json['success']);
+
+          setTimeout(function() {
+            location.href = '{{ back }}'.replace(/&amp;/g, '&');
+          }, 1200);
+        }
+      }
+    });
+  });
+});
+//--></script>
+{{ footer }}

@@ -66,7 +66,7 @@ class ControllerAccountAccount extends Controller {
 			$data['reward'] = '';
 		}		
 		
-		$data['return'] = $this->url->link('account/return');
+		$data['return'] = $this->config->get('config_return_status') === '0' ? '' : $this->url->link('account/return');
 		$data['transaction'] = $this->url->link('account/transaction');
 		$data['newsletter'] = $this->url->link('account/newsletter');
 

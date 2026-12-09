@@ -3,6 +3,10 @@ class ControllerAccountReturn extends Controller {
 	private $error = array();
 
 	public function index() {
+		if ($this->config->get('config_return_status') === '0') {
+			$this->response->redirect($this->url->link('common/home'));
+		}
+
 		if (!$this->customer->isLogged()) {
 			$this->session->data['redirect'] = $this->url->link('account/return');
 
@@ -84,6 +88,10 @@ class ControllerAccountReturn extends Controller {
 	}
 
 	public function info() {
+		if ($this->config->get('config_return_status') === '0') {
+			$this->response->redirect($this->url->link('common/home'));
+		}
+
 		$this->load->language('account/return');
 
 		if (isset($this->request->get['return_id'])) {
@@ -218,6 +226,10 @@ class ControllerAccountReturn extends Controller {
 	}
 
 	public function add() {
+		if ($this->config->get('config_return_status') === '0') {
+			$this->response->redirect($this->url->link('common/home'));
+		}
+
 		$this->load->language('account/return');
 
 		$this->load->model('account/return');
@@ -560,6 +572,10 @@ class ControllerAccountReturn extends Controller {
 	}
 
 	public function success() {
+		if ($this->config->get('config_return_status') === '0') {
+			$this->response->redirect($this->url->link('common/home'));
+		}
+
 		$this->load->language('account/return');
 
 		$this->document->setTitle($this->language->get('heading_title'));

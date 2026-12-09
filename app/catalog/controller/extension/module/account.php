@@ -16,7 +16,7 @@ class ControllerExtensionModuleAccount extends Controller {
 		$data['order'] = $this->url->link('account/order');
 		$data['download'] = $this->url->link('account/download');
 		$data['reward'] = $this->url->link('account/reward');
-		$data['return'] = $this->url->link('account/return');
+		$data['return'] = $this->config->get('config_return_status') === '0' ? '' : $this->url->link('account/return');
 		$data['transaction'] = $this->url->link('account/transaction');
 		$data['newsletter'] = $this->url->link('account/newsletter');
 
