@@ -911,6 +911,87 @@ footer.foot .foot-copy{background:#000;padding:20px 16px;color:#fff;font-size:15
 .switch-auth{margin:16px 0 0;text-align:center;font-size:12.5px;color:var(--slate)}
 .switch-auth a{color:var(--verm);font-weight:700;text-decoration:none;margin-left:2px}
 
+/* 登录页：会员登录 + 新客户卡片（对齐 web） */
+.login-page .login-card{margin-bottom:14px;padding:20px}
+.login-page .login-card:last-of-type{margin-bottom:0}
+.login-page .login-panel-title{margin:0 0 6px;font-size:16px;font-weight:700;line-height:1.4;color:var(--ink)}
+.login-page .login-panel-text{margin:0 0 14px;font-size:12.5px;line-height:1.7;color:var(--slate)}
+.login-page .login-card .input{margin-bottom:10px}
+.login-page .login-card .addr-submit i{margin-right:8px}
+.login-page .login-new-hint{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12.5px;color:var(--slate)}
+.login-page .login-register-btn{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:10px;background:var(--verm);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+.login-page .login-register-btn:active{background:var(--verm-deep)}
+.login-page .login-register-btn:hover,.login-page .login-register-btn:focus{color:#fff;text-decoration:none}
+
+/* 注册流程（步骤 1-4，复用 web 模板结构） */
+.login-page .register-steps{display:flex;gap:2px;margin:0 0 18px}
+.login-page .register-step{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-width:0;height:40px;padding:0 4px;background:#F2F2F1;border-radius:3px;color:#8A837B;font-size:11px;line-height:1.3;text-align:center}
+.login-page .register-step span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.login-page .register-step.is-current{background:var(--verm);color:#fff;font-weight:700}
+.login-page .register-title{margin:0 0 12px;font-size:20px;font-weight:700;line-height:1.4;color:var(--ink)}
+.login-page .register-lead{margin:0 0 8px;font-size:12.5px;line-height:1.8;color:var(--ink)}
+.login-page .register-note{margin:0 0 16px;font-size:12px;line-height:1.7;color:var(--ink)}
+.login-page .login-alert{margin:0 0 14px}
+.login-page .register-email-field{position:relative}
+.login-page .register-email-field .input{height:46px;border-color:#E3C6C4;background:#fff}
+.login-page .register-email-tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:6;max-width:240px;margin:0;padding:6px 10px;border-radius:4px;background:var(--verm);color:#fff;font-size:11.5px;line-height:1.5;white-space:normal;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.login-page .register-email-tip:after{content:"";position:absolute;top:100%;left:16px;border:5px solid transparent;border-top-color:var(--verm)}
+.login-page .register-email-tip[hidden]{display:none}
+.login-page .register-terms{margin:16px 0 0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.login-page .register-terms-head{padding:10px 12px;background:var(--mist);font-size:13px;font-weight:700;color:var(--ink)}
+.login-page .register-terms-body{max-height:240px;overflow-y:auto;padding:12px;background:#fff;font-size:12px;line-height:1.8;color:var(--ink)}
+.login-page .register-notes{margin:14px 0 0;font-size:12px;line-height:1.7;color:var(--ink)}
+.login-page .register-notes p{margin:0 0 2px}
+.login-page .register-actions{display:flex;flex-direction:column-reverse;gap:10px;margin:20px 0 0}
+.login-page .register-btn{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:46px;padding:0 16px;border:0;border-radius:10px;font-size:14px;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}
+.login-page .register-btn-back{background:#EAE8E5;color:var(--ink)}
+.login-page .register-btn-agree,.login-page .register-btn-primary{background:var(--verm);color:#fff}
+.login-page .register-btn:disabled{opacity:.5;cursor:not-allowed}
+.login-page .register-form-card{margin:0;padding:18px 16px}
+.login-page .register-form-card .field{margin-bottom:14px}
+.login-page .register-form-card .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.login-page .register-name-field{position:relative}
+.login-page .register-form-card .segs{display:flex;align-items:center;gap:6px}
+.login-page .register-tel-field{position:relative}
+.login-page .register-form-card .segs .sep{color:var(--slate)}
+.login-page .register-name-tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:6;max-width:240px;margin:0;padding:6px 10px;border-radius:4px;background:var(--verm);color:#fff;font-size:11.5px;line-height:1.5;white-space:normal;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.login-page .register-name-tip:after{content:"";position:absolute;top:100%;left:16px;border:5px solid transparent;border-top-color:var(--verm)}
+.login-page .register-name-tip[hidden]{display:none}
+.login-page .register-name-field:hover .register-name-tip,
+.login-page .register-tel-field:hover .register-name-tip,
+.login-page .register-password-field:hover .register-name-tip,
+.login-page .register-email-field:hover .register-email-tip{display:block}
+.login-page .register-static{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#FAF9F7;font-size:13px}
+.login-page .register-password-field{position:relative}
+.login-page .register-password-field .input{padding-right:46px}
+.login-page .register-password-toggle{position:absolute;top:50%;right:12px;transform:translateY(-50%);width:26px;height:26px;padding:0;border:0;background:transparent;color:#8A837B;font-size:16px;line-height:1;cursor:pointer}
+.login-page .req{color:var(--verm);font-size:11px;font-weight:700;margin-left:2px}
+.login-page .register-form-card .form-group{margin:0 0 14px}
+.login-page .register-form-card .form-group > [class*="col-"]{float:none;width:100%;padding:0}
+.login-page .register-form-card .form-control{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--mist);box-shadow:none;font-size:14px;color:var(--ink)}
+.login-page .register-form-card textarea.form-control{height:auto;padding:10px 12px}
+.login-page .newsletter-wrapper{margin:0 0 14px}
+.login-page .checkbox-plus{display:inline-flex;align-items:center;gap:8px}
+.login-page .checkbox-plus input{width:16px;height:16px;margin:0;accent-color:var(--verm)}
+.login-page .checkbox-plus > label{display:none}
+.login-page .register-confirm{border-top:1px solid var(--line)}
+.login-page .register-confirm-row{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+.login-page .register-confirm-label{font-size:12px;font-weight:700;color:var(--slate)}
+.login-page .register-confirm-value{font-size:13px;line-height:1.7;color:var(--ink);word-break:break-all}
+.login-page .register-confirm-notes{margin:14px 0 0;font-size:12px;line-height:1.7;color:var(--ink)}
+.login-page .register-confirm-notes p{margin:0}
+.login-page .register-confirm-callout{margin:16px 0 0;padding:12px 14px;border-radius:8px;background:#6E6E6E;color:#fff;font-size:12.5px;line-height:1.6}
+.login-page .register-confirm-ssl{margin:14px 0 0;font-size:12px;line-height:1.7;color:var(--ink)}
+.login-page .register-complete-band{margin:0 0 14px;padding:12px 14px;border-radius:8px;background:#F2F2F1;font-size:13px;font-weight:700;line-height:1.6;color:var(--ink)}
+.login-page .register-complete-text{font-size:12.5px;line-height:1.8;color:var(--ink)}
+.login-page .register-complete-text p{margin:0}
+.login-page .register-complete-id{display:flex;flex-direction:column;gap:6px;margin:16px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px}
+.login-page .register-complete-id-label{font-size:12px;font-weight:700;color:var(--slate)}
+.login-page .register-complete-id-value{font-size:13px;color:var(--ink);word-break:break-all}
+.login-page .register-valid-hint{margin:12px 0 0;text-align:left;font-size:11.5px;line-height:1.7;color:var(--verm)}
+.login-page .register-valid-hint[hidden]{display:none}
+.login-page .register-form-card .is-invalid .input{border-color:var(--verm);background:#FFF8F7}
+
 /* 商品比較页 */
 .compare-page{background:var(--mist);min-height:60vh;padding-bottom:20px}
 .compare-page .subhead{background:var(--paper)}

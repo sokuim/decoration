@@ -13,19 +13,15 @@
         {% for address in addresses %}
         <li data-address-id="{{ address.address_id }}" class="{{ address.address_id == address_id ? 'active' }}">
           <div class="item">
-            {% if address.address_id == address_id %}
-            <i class="fa fa-map-marker" aria-hidden="true"></i>
-            {% endif %}
-            {{ helper.address_format(address, address.address_format)|replace({'<br />': ' '}) }}
+            <span class="addr-line addr-line-1">〒{{ address.postcode }}　{{ address.zone }}{{ address.city }}{{ address.county }}{{ address.address_1 }}{{ address.address_2 }}</span>
+            <span class="addr-line addr-line-2">{{ address.telephone_1 }}{% if address.telephone_2 %}-{{ address.telephone_2 }}{% endif %}{% if address.telephone_3 %}-{{ address.telephone_3 }}{% endif %}</span>
+            <span class="addr-line addr-line-3">{{ address.lastname }} {{ address.firstname }} 様</span>
           </div>
           <div class="address-action">
-            <span class="edit">{{ button_edit }}</span>
+            <span class="edit" aria-label="{{ button_edit }}"><i class="fa fa-angle-right" aria-hidden="true"></i></span>
           </div>
         </li>
         {% endfor %}
-        {% if addresses|length > 1 %}
-        <div class="show-more">{{ text_more }} <i class="fa fa-angle-double-down" aria-hidden="true"></i></div>
-        {% endif %}
       </ul>
       {% if logged %}
         <input type="hidden" name="shipping_address_id" value="{{ address_id }}">

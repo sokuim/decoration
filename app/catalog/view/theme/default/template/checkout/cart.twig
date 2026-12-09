@@ -21,47 +21,48 @@
     {% set class = 'col-sm-12' %}
     {% endif %}
     <div id="content" class="{{ class }}">{{ content_top }}
-      {% set process = 'cart' %}
-      {{ include(helper.template('checkout/checkout/_checkout_process')) }}
-      <form class="cart-well" action="{{ action }}" method="post" enctype="multipart/form-data">
-        <div class="table-responsive">
-          <table class="table mb-2" id="product-table">
-            <thead>
-              <tr>
-                <td class="text-left">{{ column_image }}</td>
-                <td class="text-left">{{ column_name }}</td>
-                <td class="text-left">{{ column_price }}</td>
-                <td class="text-left">{{ column_model }}</td>
-                {% if helper.config('config_cart_weight') %}
-                <td class="text-left">{{ column_weight }}</td>
-                {% endif %}
-                <td class="text-left" width="150">{{ column_quantity }}</td>
-                <td class="text-left" width="120">{{ column_total }}</td>
-                <td class="text-right" width="70"></td>
-              </tr>
-            </thead>
+      <div class="web-cart">
+        <div class="web-cart-head">
+          <h1 class="web-cart-title">{{ heading_title }}</h1>
+          <p class="web-cart-count"><i class="fa fa-shopping-cart"></i>{{ text_cart_items_label }} <b id="cart-head-count">{{ cart_quantity }}</b> {{ text_count_unit }}</p>
+        </div>
+
+        <h2 class="web-cart-list-heading">{{ text_cart_list_heading }}</h2>
+
+        <form class="web-cart-form" action="{{ action }}" method="post" enctype="multipart/form-data" id="cart-form">
+          <table class="web-cart-table" id="product-table">
             <tbody>
             {{ include(helper.template('checkout/cart/_product_list')) }}
             </tbody>
           </table>
+        </form>
+
+        <div class="web-cart-modules" id="accordion">
+          {{ include(helper.template('checkout/cart/_module')) }}
         </div>
-      </form>
-      <div class="cart-well">
-        <div class="row">
-          {% if modules %}
-          <div class="panel-group col-sm-8" id="accordion">
-            {{ include(helper.template('checkout/cart/_module')) }}
+
+        <div class="web-cart-summary">
+          {% if totals %}
+          {% set grand_total = totals|last %}
+          {% set grand_parts = helper.price_parts(grand_total.text) %}
+          <div class="web-cart-grand">
+            <span class="web-cart-grand-label">{{ text_total }}（<span id="cart-grand-count">{{ cart_quantity }}</span>{{ text_count_unit }}）</span>
+            <span class="web-cart-grand-tax">{{ text_tax_included }}</span>
+            {% if grand_parts.left %}<span class="web-cart-grand-left" id="cart-grand-left">{{ grand_parts.left }}</span>{% endif %}
+            <span class="web-cart-grand-amount" id="cart-grand-amount">{{ grand_parts.amount }}</span>
+            {% if grand_parts.right %}<span class="web-cart-grand-cur" id="cart-grand-cur">{{ grand_parts.right }}</span>{% endif %}
           </div>
           {% endif %}
-          <div class="col-sm-4 {{ not modules ? 'pull-right' : '' }}">
-            <table id="cart-totals" class="table table-bordered">
-              {{ include(helper.template('checkout/cart/_total')) }}
-            </table>
-            <div class="buttons clearfix">
-              <div class="pull-right"><a href="{{ checkout }}" class="btn btn-primary btn-lg cart-checkout">{{ button_checkout }}</a></div>
-            </div>
+          <p class="web-cart-note">{{ text_cart_total_note }}</p>
+          <div class="web-cart-actions">
+            <a href="{{ continue }}" class="web-cart-continue">{{ button_continue }}</a>
+            <a href="{{ checkout }}" class="web-cart-checkout">{{ button_order }}</a>
           </div>
         </div>
+
+        <table id="cart-totals" hidden>
+          {{ include(helper.template('checkout/cart/_total')) }}
+        </table>
       </div>
       {{ content_bottom }}</div>
     {{ column_right }}</div>
@@ -82,7 +83,7 @@
     cart_update();
   });
 
-  $(document).delegate('#product-table .quantity-wrapper span', 'click', function(e) {
+  $(document).on('click', '#product-table .quantity-wrapper span', function(e) {
     var _quantity = $(this).siblings('.cart-quantity');
 
     if( $(this).hasClass('quantity-up')) {
@@ -131,24 +132,6 @@
     });
   }
 
-function cart_select() {
-  $.ajax({
-    url: 'index.php?route=checkout/cart/select',
-    type: 'post',
-    dataType: 'json',
-    data: $('input[name^=\'selected\']:checked:enabled'),
-    beforeSend: function() {
-      ajax_before();
-    },
-    success: function(json) {
-      ajax_success(json);
-    },
-    error: function(xhr, ajaxOptions, thrownError) {
-      ajax_error();
-    }
-  });
-}
-
 function ajax_before() {
   toggle_check_all_state();
   $('.alert-danger').remove();
@@ -189,13 +172,35 @@ function ajax_success(json) {
   $('#product-table > tbody').html(json['product_list_html']);
   $('#accordion').html(json['module_html']);
   $('#cart-totals').html(json['total_html']);
-  cart_ajax_load_html();
   toggle_check_all_state();
+  update_cart_summary();
+}
+
+// 同步合计金额与商品件数
+function update_cart_summary() {
+  var text = $('#cart-totals tr:last td:last').text();
+  var match = String(text).match(/^([^\d]*)([\d,\.]+)([^\d]*)$/);
+
+  if (match) {
+    $('#cart-grand-left').text(match[1]).toggle(match[1] !== '');
+    $('#cart-grand-amount').text(match[2]);
+    $('#cart-grand-cur').text(match[3]).toggle(match[3] !== '');
+  }
+
+  var count = 0;
+
+  $('#product-table input[name^=\'quantity\']').each(function() {
+    count += parseInt($(this).val(), 10) || 0;
+  });
+
+  $('#cart-grand-count').text(count);
+  $('#cart-head-count').text(count);
 }
 //--></script>
 <script type="text/javascript"><!--
 $(document).ready(function () {
   toggle_check_all_state();
+  update_cart_summary();
 });
 
 function toggle_check_all_state() {

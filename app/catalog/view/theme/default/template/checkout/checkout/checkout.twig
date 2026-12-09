@@ -47,63 +47,19 @@ var show_network_toast = function () {
     $(this).toggleClass('active').siblings('li').toggleClass('block');
   });
 
-  // New address
+  // New address / edit address —— 整页编辑（对齐移动端）
   {% for type in ['shipping', 'payment'] %}
-    $(document).delegate('#{{ type }}-address-section .btn-new-address', 'click', function() {
-      open_address_form_modal(0, '{{ type }}');
+    $(document).delegate('#{{ type }}-address-section .btn-new-address', 'click', function(e) {
+      e.preventDefault();
+      location = 'index.php?route=checkout/checkout/address_form&type={{ type }}&page=1';
     });
 
-    $(document).delegate('#{{ type }}-address-section .address-action .edit', 'click', function() {
+    $(document).delegate('#{{ type }}-address-section .address-action .edit', 'click', function(e) {
+      e.preventDefault();
       var address_id = parseInt($(this).parents('li').data('address-id'));
-      open_address_form_modal(address_id, '{{ type }}');
+      location = 'index.php?route=checkout/checkout/address_form&type={{ type }}&page=1&address_id=' + address_id;
     });
   {% endfor %}
-
-  function open_address_form_modal(address_id, type) {
-    layer.open({
-      type: 2,
-      title: (address_id < 1 ? '{{ text_address_new }}' : '{{ text_address_edit }}'),
-      shadeClose: false,
-      skin: 'address-form-modal',
-      shade: 0.3,
-      scrollbar: false,
-      area: ['770px', '480px'],
-      content: 'index.php?route=checkout/checkout/address_form&modal=1&type=' + type + '&address_id=' + address_id,
-      end: function(index) {
-        // Logged in customer with no address should reload the page
-        {% if logged and total_addresses < 1 %}
-          location = '{{ helper.url.link('checkout/checkout') }}';
-          return;
-        {% endif %}
-        $.ajax({
-          url: 'index.php?route=checkout/checkout/update',
-          type: 'post',
-          data: {reload: true},
-          dataType: 'json',
-          beforeSend: function() {
-            $('.container .alert-danger').remove();
-            show_load();
-          },
-          success: function(json) {
-            if (json['redirect']) {
-              location = json['redirect'];
-              return;
-            }
-
-            if (json.html) {
-              reload_section_html(json.html);
-            }
-          },
-          complete: function () {
-            hide_load();
-          },
-          error: function(xhr, ajaxOptions, thrownError) {
-            show_network_toast();
-          }
-        });
-      }
-    });
-  }
 
   function change_address_id(type, address_id) {
     if (address_id < 1) {

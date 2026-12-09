@@ -626,6 +626,9 @@ footer a:hover{color:#fff!important;text-decoration:none}
 .register-form-card{margin:0;border-radius:0}
 /* Newsletter 勾选后的颜色与主按钮一致 */
 .register-form-card .checkbox-plus input:checked+label:before{color:var(--btn-red)}
+.register-valid-hint{margin:14px 0 0;text-align:center;font-size:12.5px;line-height:1.8;color:var(--verm)}
+.register-valid-hint[hidden]{display:none}
+.register-form-card .is-invalid .input{border-color:var(--verm);background:#FFF8F7}
 .register-static{padding:12px 14px;border:1px solid #E3E0DA;background:#FAF9F7;font-size:14px;color:var(--ink)}
 .register-confirm{max-width:860px;margin:0 auto;border-top:1px solid var(--line)}
 .register-confirm-row{display:flex;align-items:flex-start;gap:24px;padding:18px 4px;border-bottom:1px solid var(--line)}
@@ -862,8 +865,8 @@ footer a:hover{color:#fff!important;text-decoration:none}
 #payment-address-section li.active .item{color:var(--verm)}
 #shipping-address-section .item .fa-map-marker,
 #payment-address-section .item .fa-map-marker{color:var(--verm);margin-right:6px}
-#shipping-address-section .address-action,
-#payment-address-section .address-action{position:absolute;right:16px;top:50%;transform:translateY(-50%)}
+.quick-checkout-wrapper #shipping-address-section #shipping-existing ul li .address-action,
+.quick-checkout-wrapper #payment-address-section #payment-existing ul li .address-action{display:block;position:absolute;right:16px;top:50%;transform:translateY(-50%)}
 #shipping-address-section .address-action .edit,
 #payment-address-section .address-action .edit{font-size:12px;color:var(--slate);cursor:pointer}
 #shipping-address-section .address-action .edit:hover,
@@ -924,6 +927,40 @@ footer a:hover{color:#fff!important;text-decoration:none}
 #total-section .input-group{display:flex;width:100%;max-width:420px}
 #total-section .input-group .form-control{flex:1 1 auto}
 #total-section .btn-primary{height:42px;padding:0 18px;border:0;border-radius:0 9px 9px 0;background:var(--verm);color:#fff;font-size:13px;font-weight:700;box-shadow:none}
+/* 结账页：地址列表三行摘要 */
+#shipping-address-section li .item,
+#payment-address-section li .item{display:block;padding:14px 44px 14px 20px}
+#shipping-address-section .addr-line,
+#payment-address-section .addr-line{display:block;line-height:1.5}
+#shipping-address-section .addr-line-1,
+#payment-address-section .addr-line-1{margin-bottom:4px;font-size:13px;color:var(--ink)}
+#shipping-address-section .addr-line-2,
+#shipping-address-section .addr-line-3,
+#payment-address-section .addr-line-2,
+#payment-address-section .addr-line-3{margin-top:2px;font-size:12px;color:var(--slate)}
+#shipping-address-section li.active .addr-line-1,
+#payment-address-section li.active .addr-line-1{color:var(--verm);font-weight:700}
+#shipping-address-section .address-action .edit i,
+#payment-address-section .address-action .edit i{font-size:18px;color:var(--slate)}
+#shipping-address-section .address-action .edit:hover i,
+#payment-address-section .address-action .edit:hover i{color:var(--verm)}
+#shipping-address-section .no-addresses .btn-new-address,
+#payment-address-section .no-addresses .btn-new-address{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--verm);cursor:pointer}
+/* 整页地址编辑（对齐移动端） */
+.checkout-address-page{padding-bottom:40px}
+.checkout-address-page .address-page-title{margin:0 0 18px;padding-top:6px;font-size:22px;font-weight:700;color:var(--ink);text-align:center}
+.checkout-address-page .quick-checkout-wrapper{max-width:760px;margin:0 auto}
+.checkout-address-page .field-sep{line-height:42px;color:var(--slate)}
+.checkout-address-page .field-note{margin-top:6px;font-size:12px;line-height:1.5;color:var(--slate)}
+.checkout-address-page .form-group > .row > .col-xs-2{flex:0 0 auto}
+.checkout-address-page .address-default-row{display:flex;align-items:center;gap:18px}
+.checkout-address-page .is-hidden{display:none!important}
+.checkout-address-page .address-page-actions{display:flex;justify-content:flex-end;gap:12px;margin:0;padding:16px 20px 18px;border-top:1px solid var(--line)}
+.checkout-address-page .address-page-actions .btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 28px;border-radius:9px;font-size:14px;font-weight:700;line-height:1;box-shadow:none}
+.checkout-address-page .address-page-actions .btn-default{border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.checkout-address-page .address-page-actions .btn-default:hover{background:var(--mist);color:var(--ink)}
+.checkout-address-page .address-page-actions .btn-primary{border:1px solid var(--verm);background:var(--verm);color:#fff}
+.checkout-address-page .address-page-actions .btn-primary:hover{background:var(--verm-deep);border-color:var(--verm-deep);color:#fff}
 #total-section .btn-primary:hover{background:var(--verm-deep)}
 #total-section .radio{margin:0 0 10px}
 #total-section .radio > label{display:flex;align-items:center;gap:10px;margin:0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer}
@@ -1655,3 +1692,51 @@ a:hover,a:focus,footer a:hover,footer a:focus{color:var(--link-color,inherit)!im
 #account-order-review .review-anonymous{margin:26px 0 18px;text-align:center;font-size:12px;color:#8A837A}
 #account-order-review .review-submit{text-align:center}
 #account-order-review .review-submit .btn-primary{min-width:280px;height:46px;border:0;border-radius:4px;font-size:15px}
+/* 购物车页（对齐移动端设计） */
+.web-cart{max-width:980px;margin:0 auto}
+.web-cart-head{padding:6px 0 18px;text-align:center}
+.web-cart-title{margin:0 0 10px;font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1.3;color:var(--ink)}
+.web-cart-count{display:flex;align-items:center;justify-content:center;gap:7px;margin:0;font-size:14px;color:var(--ink)}
+.web-cart-count i{font-size:17px}
+.web-cart-count b{font-size:16px}
+.web-cart-list-heading{margin:0;padding:11px 16px;background:#EFEEEB;font-size:15px;font-weight:700;line-height:1.4;color:var(--ink)}
+.web-cart-table,.web-cart-table tbody,.web-cart-table tr,.web-cart-table td{display:block;width:100%;margin:0;padding:0;border:0}
+.web-cart-table tr.web-cart-item{border-bottom:1px solid #E6E3DC}
+.web-cart-card{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr) 150px;gap:18px;padding:20px 16px;background:var(--paper)}
+.web-cart-thumb{grid-column:1;align-self:start;display:block;width:96px;height:96px;border-radius:8px;overflow:hidden;background:var(--mist)}
+.web-cart-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.web-cart-info{grid-column:2;min-width:0}
+.web-cart-brand{margin:0 96px 2px 0;font-size:12px;line-height:1.4;color:#8C857C}
+.web-cart-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-right:84px;font-size:15px;line-height:1.55;color:var(--ink);text-decoration:none}
+.web-cart-name:hover{color:var(--ink);text-decoration:none}
+.web-cart-option{margin-top:3px;font-size:12px;color:var(--slate)}
+.web-cart-price{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;margin-top:8px;color:var(--ink)}
+.web-cart-unit,.web-cart-taxinc{font-size:11px;color:var(--slate)}
+.web-cart-amount{font-size:22px;font-weight:700;line-height:1.1;color:var(--ink)}
+.web-cart-cur{font-size:13px;color:var(--ink)}
+.web-cart-tax-rate{margin-top:2px;font-size:12px;line-height:1.5;color:var(--ink)}
+.web-cart-nostock{display:inline-block;margin-bottom:4px;padding:1px 6px;border-radius:4px;background:#F8E3DF;color:var(--verm-deep);font-size:10px}
+.web-cart-del{position:absolute;right:16px;top:20px;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border:1px solid #D8D4CC;border-radius:4px;background:var(--paper);color:var(--slate);font-size:12px;line-height:1;cursor:pointer;font-family:inherit}
+.web-cart-del i{font-size:12px}
+.web-cart-del:hover{border-color:#9E978E;color:var(--ink)}
+.web-cart-del-static{position:static;align-self:center;flex:none}
+.web-cart-qty{grid-column:3;align-self:end;justify-self:end;display:flex;align-items:center;gap:8px}
+.web-cart-qty .quantity-down,.web-cart-qty .quantity-up{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:1px solid #E4E1DA;border-radius:4px;background:#F2F1EE;color:var(--ink);font-size:15px;cursor:pointer;user-select:none}
+.web-cart-qty input{width:46px;height:38px;padding:0;border:1px solid #D8D4CC;border-radius:4px;background:var(--paper);color:var(--ink);font-size:15px;text-align:center;box-shadow:none}
+.web-cart-card-plain{display:flex;align-items:center;gap:16px;padding:20px 16px}
+.web-cart-card-plain .web-cart-info{flex:1}
+.web-cart-card-plain .web-cart-name{margin-right:0}
+.web-cart-modules{margin-top:6px}
+.web-cart-summary{margin-top:18px;padding:18px 16px 22px}
+.web-cart-grand{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.web-cart-grand-label{font-size:15px;font-weight:700;color:var(--ink)}
+.web-cart-grand-tax{font-size:12px;color:var(--slate)}
+.web-cart-grand-amount{font-size:30px;font-weight:700;line-height:1;color:var(--ink)}
+.web-cart-grand-cur{font-size:13px;color:var(--ink)}
+.web-cart-grand-left{font-size:13px;color:var(--ink)}
+.web-cart-note{margin:8px 0 0;text-align:right;font-size:11px;line-height:1.5;color:var(--slate)}
+.web-cart-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:18px}
+.web-cart-continue{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 22px;border:1px solid #D8D4CC;border-radius:8px;color:var(--ink);font-size:13px;font-weight:700;text-decoration:none}
+.web-cart-continue:hover,.web-cart-continue:focus{background:var(--mist);color:var(--ink);text-decoration:none}
+.web-cart-checkout{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 30px;border-radius:8px;background:var(--verm);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+.web-cart-checkout:hover,.web-cart-checkout:focus{background:var(--verm-deep);color:#fff;text-decoration:none}

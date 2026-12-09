@@ -30,6 +30,7 @@ $_['text_count_unit']          = '点';
 $_['text_cart_list_heading']   = 'カートの中の商品一覧';
 $_['text_tax_rate']            = '税率';
 $_['text_cart_total_note']     = '※最終のお支払金額は注文確認画面にてご確認ください。';
+$_['text_no_stock']            = '在庫切れ';
 $_['text_error_select']        = '削除する商品を選択してください';
 $_['text_confirm_delete']      = '選択した商品を削除してもよろしいですか？';
 $_['text_payment_recurring']   = '支払いプロファイル';

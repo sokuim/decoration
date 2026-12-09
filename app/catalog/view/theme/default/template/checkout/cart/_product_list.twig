@@ -1,79 +1,55 @@
 {% for product in products %}
-<tr>
-  <td class="text-left">{% if product.thumb %} <a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-thumbnail" loading="lazy" /></a> {% endif %}</td>
-  <td class="text-left cart-name">
-    {% if not product.stock %}
-      <span class="label label-danger">{{ text_no_stock }}</span>
-    {% endif %}
-    <a href="{{ product.href }}" class="name">{{ product.name }}</a>
-    {% if product.option %}
-      {% for option in product.option %} <br />
-      <small>{{ option.name }}: {{ option.value }}</small>
-      {% endfor %}
-    {% endif %}
-    {% if product.reward %} <br />
-    <small>{{ product.reward }}</small>
-    {% endif %}
-  </td>
-  <td class="text-left cart-price">{{ product.price }}</td>
-  <td class="text-left">{{ product.model }}</td>
-  {% if helper.config('config_cart_weight') %}
-  <td class="text-left">{{ product.weight }}</td>
-  {% endif %}
-  <td class="text-left">
-    <div class="input-group quantity-wrapper">
-      <span class="input-group-btn quantity-down">
-        <button class="btn btn-default" type="button">-</button>
-      </span>
-      <input type="text" name="quantity[{{ product.cart_id }}]" value="{{ product.quantity }}" size="1" class="form-control cart-quantity" onkeyup="this.value=this.value.replace(/\D/g,'');" onafterpaste="this.value=this.value.replace(/\D/g,'')"/>
-      <span class="input-group-btn quantity-up">
-        <button class="btn btn-default" type="button">+</button>
-      </span>
+<tr class="web-cart-item" data-cart-id="{{ product.cart_id }}">
+  <td>
+    <div class="web-cart-card">
+      <button type="button" class="web-cart-del" onclick="cart_remove('{{ product.cart_id }}');" aria-label="{{ text_delete }}"><i class="fa fa-trash-o"></i>{{ text_delete }}</button>
+      <a class="web-cart-thumb" href="{{ product.href }}">
+        {% if product.thumb %}<img src="{{ product.thumb }}" alt="{{ product.name }}" />{% endif %}
+      </a>
+      <div class="web-cart-info">
+        {% if not product.stock %}<span class="web-cart-nostock">{{ text_no_stock }}</span>{% endif %}
+        {% if product.manufacturer %}<div class="web-cart-brand">{{ product.manufacturer }}</div>{% endif %}
+        <a class="web-cart-name" href="{{ product.href }}">{{ product.name }}</a>
+        {% for option in product.option %}<div class="web-cart-option">{{ option.name }}: {{ option.value }}</div>{% endfor %}
+        {% if product.reward %}<div class="web-cart-option">{{ product.reward }}</div>{% endif %}
+        {% if product.price %}
+        {% set price_parts = helper.price_parts(product.price) %}
+        <div class="web-cart-price"><span class="web-cart-unit">{{ text_unit_price }}</span><span class="web-cart-taxinc">{{ text_tax_included }}</span><b class="web-cart-amount">{{ price_parts.amount }}</b>{% if price_parts.right %}<span class="web-cart-cur">{{ price_parts.right }}</span>{% endif %}</div>
+        {% endif %}
+        {% if product.tax_rate %}<div class="web-cart-tax-rate">{{ text_tax_rate }} {{ product.tax_rate }}%</div>{% endif %}
+      </div>
+      <div class="web-cart-qty quantity-wrapper">
+        <span class="quantity-down">−</span>
+        <input type="text" name="quantity[{{ product.cart_id }}]" value="{{ product.quantity }}" class="cart-quantity" onkeyup="this.value=this.value.replace(/\D/g,'');" onafterpaste="this.value=this.value.replace(/\D/g,'')" />
+        <span class="quantity-up">＋</span>
+      </div>
     </div>
-  </td>
-  <td class="text-left cart-total">{{ product.total }}</td>
-  <td class="text-right">
-    <button type="button" class="btn btn-link cart-remove" onclick="cart_remove({{ product.cart_id }});">{{ button_remove }}</button>
   </td>
 </tr>
 {% endfor %}
 {% for voucher in vouchers %}
-<tr>
-  <td></td>
-  <td></td>
-  <td class="text-left">{{ voucher.description }}</td>
-  <td class="text-left"></td>
-  <td class="text-left">
-    <input readonly="readonly" type="text" name="quantity[{{ voucher.cart_id }}]" style="width: 100px;" value="1" size="1" class="form-control cart-quantity" />
-  </td>
-  <td class="text-right">{{ voucher.amount }}</td>
-  <td class="text-right">{{ voucher.amount }}</td>
+<tr class="web-cart-item web-cart-item-plain">
   <td>
-    <button type="button" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-link delete" onclick="voucher.remove('{{ voucher.key }}');">{{ button_remove }}</button>
+    <div class="web-cart-card web-cart-card-plain">
+      <div class="web-cart-info">
+        <div class="web-cart-name">{{ voucher.description }}</div>
+        <div class="web-cart-price"><b class="web-cart-amount">{{ voucher.amount }}</b></div>
+      </div>
+      <button type="button" class="web-cart-del web-cart-del-static" onclick="voucher.remove('{{ voucher.key }}');">{{ button_remove }}</button>
+    </div>
   </td>
 </tr>
 {% endfor %}
 {% for recharge in recharges %}
-<tr>
-  <td></td>
-  <td></td>
-  <td class="text-left">{{ recharge.description }}</td>
-  <td class="text-left"></td>
-  <td class="text-left">
-    <div class="input-group quantity-wrapper">
-      <span class="input-group-btn quantity-down">
-        <button class="btn btn-default" type="button">-</button>
-      </span>
-      <input type="text" name="quantity[{{ product.cart_id }}]" value="1" size="1" class="form-control cart-quantity" onkeyup="this.value=this.value.replace(/\D/g,'')" onafterpaste="this.value=this.value.replace(/\D/g,'')"/>
-      <span class="input-group-btn quantity-up">
-        <button class="btn btn-default" type="button">+</button>
-      </span>
-    </div>
-  </td>
-  <td class="text-right">{{ recharge.amount }}</td>
-  <td class="text-right">{{ recharge.amount }}</td>
+<tr class="web-cart-item web-cart-item-plain">
   <td>
-    <button type="button" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-link delete" onclick="cart.remove('{{ recharge.key }}');">{{ button_remove }}</button>
+    <div class="web-cart-card web-cart-card-plain">
+      <div class="web-cart-info">
+        <div class="web-cart-name">{{ recharge.description }}</div>
+        <div class="web-cart-price"><b class="web-cart-amount">{{ recharge.amount }}</b></div>
+      </div>
+      <button type="button" class="web-cart-del web-cart-del-static" onclick="cart.remove('{{ recharge.key }}');">{{ button_remove }}</button>
+    </div>
   </td>
 </tr>
 {% endfor %}

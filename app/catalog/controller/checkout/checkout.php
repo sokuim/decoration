@@ -577,10 +577,17 @@ class ControllerCheckoutCheckout extends Controller
         $data['footer'] = $this->load->controller('common/footer');
         $data['header'] = $this->load->controller('common/header');
 
-        // 整页模式（移动端地址编辑页）
+        // 整页模式（地址编辑页）
         if ((int)array_get($this->request->get, 'page', 0)) {
             $data['heading_title'] = $addressId ? t('text_address_edit') : t('text_address_new');
             $data['checkout_url'] = $this->url->link('checkout/checkout');
+
+            $breadcrumbs = new Breadcrumb();
+            $breadcrumbs->add(t('text_home'), $this->url->link('common/home'));
+            $breadcrumbs->add(t('text_cart'), $this->url->link('checkout/cart'));
+            $breadcrumbs->add(t('heading_title'), $this->url->link('checkout/checkout'));
+            $breadcrumbs->add($data['heading_title'], $this->url->link('checkout/checkout/address_form', 'type=' . $type . '&page=1' . ($addressId ? '&address_id=' . $addressId : '')));
+            $data['breadcrumbs'] = $breadcrumbs->all();
 
             $this->document->setTitle($data['heading_title']);
             $this->response->setOutput($this->load->view('checkout/checkout/address_form_page', $data));

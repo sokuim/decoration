@@ -244,6 +244,7 @@
             <a class="register-btn register-btn-back" href="{{ back }}">{{ button_back }}</a>
             <button type="submit" class="register-btn register-btn-primary" disabled="disabled">{{ button_next }}</button>
           </div>
+          <p class="register-valid-hint" id="register-valid-hint" hidden></p>
         </form>
       </div>
       {{ content_bottom }}
@@ -408,6 +409,13 @@ $('.datetime').datetimepicker({
     return valid;
   }
 
+  var $hint = $('#register-valid-hint');
+  var touched = false;
+
+  function markInvalid(selector, invalid) {
+    $(selector).closest('.register-name-field, .register-password-field, .register-tel-field').toggleClass('is-invalid', invalid);
+  }
+
   function updateButton() {
     var lastname = $.trim($('#input-lastname').val());
     var firstname = $.trim($('#input-firstname').val());
@@ -419,14 +427,53 @@ $('.datetime').datetimepicker({
     var password = $('#input-password').val() || '';
     var confirm = $('#input-confirm').val() || '';
 
-    var valid = isName(lastname) && isName(firstname) &&
-      isKatakana(lastnameKana) && isKatakana(firstnameKana) &&
-      /^\d{2,6}$/.test(tel1) && /^\d{4}$/.test(tel2) && /^\d{4}$/.test(tel3) &&
-      isPassword(password) &&
-      confirm === password &&
-      customFieldsValid();
+    var nameOk = isName(lastname) && isName(firstname);
+    var kanaOk = isKatakana(lastnameKana) && isKatakana(firstnameKana);
+    var telOk = /^\d{2,6}$/.test(tel1) && /^\d{4}$/.test(tel2) && /^\d{4}$/.test(tel3);
+    var passwordOk = isPassword(password);
+    var confirmOk = confirm.length > 0 && confirm === password;
 
-    $btn.prop('disabled', !valid);
+    var issues = [];
+
+    if (!nameOk) {
+      issues.push('お名前は全角5文字以内で入力してください');
+    }
+
+    if (!kanaOk) {
+      issues.push('フリガナは全角カタカナ12文字以内で入力してください');
+    }
+
+    if (!telOk) {
+      issues.push('電話番号は半角数字で入力してください');
+    }
+
+    if (!passwordOk) {
+      issues.push('パスワードは半角英数字・記号8～20文字で入力してください');
+    }
+
+    if (!confirmOk) {
+      issues.push('確認用パスワードが一致しません');
+    }
+
+    if (!customFieldsValid()) {
+      issues.push('必須項目を入力してください');
+    }
+
+    if (touched) {
+      markInvalid('#input-lastname', lastname !== '' && !isName(lastname));
+      markInvalid('#input-firstname', firstname !== '' && !isName(firstname));
+      markInvalid('#input-lastname_kana', lastnameKana !== '' && !isKatakana(lastnameKana));
+      markInvalid('#input-firstname_kana', firstnameKana !== '' && !isKatakana(firstnameKana));
+      markInvalid('#input-telephone-1', tel1 !== '' && !/^\d{2,6}$/.test(tel1));
+      markInvalid('#input-telephone-2', tel2 !== '' && !/^\d{4}$/.test(tel2));
+      markInvalid('#input-telephone-3', tel3 !== '' && !/^\d{4}$/.test(tel3));
+      markInvalid('#input-password', password !== '' && !isPassword(password));
+      markInvalid('#input-confirm', confirm !== '' && confirm !== password);
+
+      $hint.text(issues.join(' / ')).prop('hidden', issues.length === 0);
+    }
+
+    $btn.prop('disabled', issues.length > 0);
   }
 
   // 姓名/フリガナ输入框：聚焦或内容不符合要求时显示提示
@@ -467,7 +514,10 @@ $('.datetime').datetimepicker({
     $toggle.attr('aria-label', show ? 'パスワードを隠す' : 'パスワードを表示');
   });
 
-  $form.on('input change', 'input, select, textarea', updateButton);
+  $form.on('input change', 'input, select, textarea', function() {
+    touched = true;
+    updateButton();
+  });
 
   updateButton();
 })(jQuery);
