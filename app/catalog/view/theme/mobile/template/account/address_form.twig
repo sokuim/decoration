@@ -433,7 +433,7 @@ function bindPostcodeAutocomplete() {
     var post2 = $p2.val().replace(/[^0-9]/g, '');
 
     if (post1.length !== 3 || post2.length !== 4) {
-      alert('{{ text_postcode_required }}');
+      layer.msg('{{ text_postcode_required }}', {shade: 0.3});
       return;
     }
 
