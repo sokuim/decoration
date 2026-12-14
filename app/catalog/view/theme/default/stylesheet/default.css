@@ -961,6 +961,29 @@ footer a:hover{color:#fff!important;text-decoration:none}
 .checkout-address-page .address-page-actions .btn-default:hover{background:var(--mist);color:var(--ink)}
 .checkout-address-page .address-page-actions .btn-primary{border:1px solid var(--verm);background:var(--verm);color:#fff}
 .checkout-address-page .address-page-actions .btn-primary:hover{background:var(--verm-deep);border-color:var(--verm-deep);color:#fff}
+/* 顶部菜单下拉（mega menu） */
+.menu-panel{top:calc(100% + 27px);right:0;width:min(1040px,calc(100vw - 32px));min-width:0;padding:0;border-radius:6px;box-shadow:0 18px 48px rgba(33,29,24,.16);overflow:hidden}
+.menu-panel-grid{display:grid;grid-template-columns:1fr 1.22fr .92fr .92fr;align-items:stretch}
+.menu-col{min-width:0;padding:26px 24px 24px}
+.menu-col-main{border-right:1px solid #EFECE8}
+.menu-col-account,.menu-col:last-child{border-left:1px solid #EFECE8;background:#FAFAF9}
+.menu-col-title{margin:0 0 10px;font-size:13px;font-weight:700;line-height:1.5;letter-spacing:.02em;color:var(--ink)}
+.menu-links + .menu-col-title{margin-top:22px}
+.menu-panel .menu-links{list-style:none;margin:0;padding:0}
+.menu-panel .menu-links a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;background:none;font-size:13px;line-height:1.5;color:var(--ink);text-decoration:none}
+.menu-panel .menu-links a:hover,.menu-panel .menu-links a:focus{background:none;color:var(--verm)}
+.menu-link-arrow{flex:none;width:14px;height:14px;stroke:#8B8580;transition:transform .15s ease,stroke .15s ease}
+.menu-panel .menu-links a:hover .menu-link-arrow{stroke:var(--verm);transform:translateX(2px)}
+.menu-panel .menu-links-sub{margin-top:6px}
+.menu-panel .menu-links-sub a{padding:6px 2px}
+.menu-links-support li.is-pill a{width:100%;padding:12px 16px;border-radius:4px;background:#ECE8E6;font-size:14px;font-weight:700}
+.menu-links-support li.is-pill a:hover,.menu-links-support li.is-pill a:focus{background:#E3DDD9;color:var(--ink)}
+.menu-links-support li.is-pill .menu-link-arrow{stroke:var(--ink)}
+.menu-recent{margin-top:26px}
+.menu-recent-title{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--ink)}
+.menu-recent-list{display:flex;flex-wrap:wrap;gap:10px}
+.menu-recent-list a{display:block;width:56px;height:56px;border-radius:4px;overflow:hidden;background:var(--mist)}
+.menu-recent-list img{display:block;width:100%;height:100%;object-fit:cover}
 #total-section .btn-primary:hover{background:var(--verm-deep)}
 #total-section .radio{margin:0 0 10px}
 #total-section .radio > label{display:flex;align-items:center;gap:10px;margin:0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer}

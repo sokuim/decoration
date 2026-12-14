@@ -54,7 +54,7 @@
 <script src="catalog/view/javascript/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
 <script src="catalog/view/javascript/layer/layer.js" type="text/javascript"></script>
 <link href="catalog/view/theme/default/stylesheet/stylesheet.css?v=20261124headerpad" rel="stylesheet">
-<link href="catalog/view/theme/default/stylesheet/default.css?v=20261209checkout6" rel="stylesheet">
+<link href="catalog/view/theme/default/stylesheet/default.css?v=20261214menu2" rel="stylesheet">
 <link href="catalog/view/javascript/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
 {% for style in styles %}
 <link href="{{ style.href }}" type="text/css" rel="{{ style.rel }}" media="{{ style.media }}" />
@@ -149,7 +149,83 @@
         <li class="cart-item">{{ cart }}</li>
         <li class="menu-item"><button type="button" class="act act-menu" aria-label="メニュー"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="act-label">メニュー</span></button>
           <div class="menu-panel" id="menu-panel">
-            <!-- メニュー内容待确定 -->
+            <div class="menu-panel-grid">
+              <div class="menu-col menu-col-main">
+                <h3 class="menu-col-title">商品を探す</h3>
+                <ul class="menu-links menu-links-arrow">
+                  {% for nav_link in nav_links %}
+                  <li><a href="{{ nav_link.link }}"><span>{{ nav_link.title }}</span><svg class="menu-link-arrow" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a></li>
+                  {% endfor %}
+                </ul>
+                <ul class="menu-links menu-links-sub">
+                  <li><a href="{{ manufacturer }}">ブランド一覧</a></li>
+                  <li><a href="{{ menu_featured }}">ランキング一覧</a></li>
+                  <li><a href="{{ search_page }}">カタログ番号検索</a></li>
+                </ul>
+                {% if menu_recent_products %}
+                <div class="menu-recent">
+                  <div class="menu-recent-title">最近見た商品</div>
+                  <div class="menu-recent-list">
+                    {% for product in menu_recent_products %}
+                    <a href="{{ product.href }}" title="{{ product.name }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" loading="lazy" /></a>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+              <div class="menu-col">
+                <h3 class="menu-col-title">注目の特集</h3>
+                <ul class="menu-links">
+                  <li><a href="{{ helper.url.link('product/search', 'search=' ~ ('ギフト'|url_encode)) }}">ギフト</a></li>
+                  <li><a href="{{ helper.url.link('product/search', 'search=' ~ ('結婚内祝い'|url_encode)) }}">結婚内祝い</a></li>
+                  <li><a href="{{ helper.url.link('product/search', 'search=' ~ ('出産内祝い'|url_encode)) }}">出産内祝い</a></li>
+                  <li><a href="{{ helper.url.link('product/search', 'search=' ~ ('北海道'|url_encode)) }}">大北海道展</a></li>
+                  <li><a href="{{ menu_special }}">SALE・お買得</a></li>
+                  <li><a href="{{ menu_collect }}">特集一覧へ</a></li>
+                </ul>
+                <h3 class="menu-col-title">{{ name }}のおもてなし</h3>
+                <ul class="menu-links">
+                  <li><a href="{{ helper.url.link('product/search', 'search=' ~ ('ギフト'|url_encode)) }}">ギフトサービス（のし紙・掛け紙・ラッピング）</a></li>
+                  <li><a href="{{ helper.url.link('product/search', 'search=' ~ ('ギフト'|url_encode)) }}">ソーシャルギフト</a></li>
+                  <li><a href="{{ helper.url.link('product/search', 'search=' ~ ('メッセージカード'|url_encode)) }}">メッセージカード</a></li>
+                  <li><a href="{{ helper.url.link('product/search', 'search=' ~ ('名入れ'|url_encode)) }}">お名前入れ・カスタマイズ</a></li>
+                  <li><a href="{{ article }}">ギフトのマナー・豆知識</a></li>
+                  <li><a href="{{ helper.url.link('product/search', 'search=' ~ ('ギフト'|url_encode)) }}">{{ name }}のギフトトップへ</a></li>
+                </ul>
+              </div>
+              <div class="menu-col menu-col-account">
+                <h3 class="menu-col-title">マイページ</h3>
+                <ul class="menu-links">
+                  <li><a href="{{ account }}">マイページトップ</a></li>
+                  <li><a href="{{ order }}">購入履歴・配送状況</a></li>
+                  <li><a href="{{ order }}">定期便申込一覧</a></li>
+                  <li><a href="{{ newsletter }}">メールマガジン登録</a></li>
+                  <li><a href="{{ article }}">お知らせ</a></li>
+                  <li><a href="{{ shopping_cart }}">クーポン</a></li>
+                  <li><a href="{{ wishlist }}">お気に入りアイテム</a></li>
+                  <li><a href="{{ manufacturer }}">お気に入りブランド</a></li>
+                  <li><a href="{{ wishlist }}">お気に入りショップ</a></li>
+                  {% if logged %}
+                  <li><a href="{{ logout }}">ログアウト</a></li>
+                  {% else %}
+                  <li><a href="{{ login }}">ログイン</a></li>
+                  {% endif %}
+                </ul>
+              </div>
+              <div class="menu-col">
+                <h3 class="menu-col-title">ユーザーサポート</h3>
+                <ul class="menu-links menu-links-support">
+                  <li class="is-pill"><a href="{{ menu_contact }}"><span>よくある質問</span><svg class="menu-link-arrow" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a></li>
+                  <li><a href="{{ register }}">初めての方へ</a></li>
+                  <li><a href="{{ article }}">ショッピングガイド</a></li>
+                  <li><a href="{{ menu_contact }}">サポートメニュー</a></li>
+                </ul>
+                <h3 class="menu-col-title">{{ name }}からのお知らせ</h3>
+                <ul class="menu-links">
+                  <li><a href="{{ article }}">大切なお知らせ・ご案内</a></li>
+                </ul>
+              </div>
+            </div>
           </div>
         </li>
       </ul>

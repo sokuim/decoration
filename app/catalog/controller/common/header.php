@@ -194,6 +194,49 @@ class ControllerCommonHeader extends Controller {
 		$data['cart'] = $this->load->controller('common/cart');
 		$data['menu'] = $this->load->controller('common/menu');
 
+		// 顶部菜单下拉：链接与最近浏览商品
+		$data['manufacturer'] = $this->url->link('product/manufacturer');
+		$data['article'] = $this->url->link('information/article');
+		$data['menu_special'] = $this->url->link('product/special');
+		$data['menu_featured'] = $this->url->link('product/featured');
+		$data['menu_contact'] = $this->url->link('information/contact');
+
+		$data['menu_collect'] = '';
+		$this->load->model('setting/module');
+		$collect_modules = $this->model_setting_module->getModulesByCode('collect');
+
+		if ($collect_modules) {
+			$data['menu_collect'] = $this->url->link('collect/index', 'module_id=' . $collect_modules[0]['module_id']);
+		}
+
+		if (!$data['menu_collect']) {
+			$data['menu_collect'] = $data['menu_featured'];
+		}
+
+		$this->load->model('account/product_viewed');
+
+		if ($this->customer->isLogged()) {
+			$viewed_ids = $this->model_account_product_viewed->getViewedIds($this->customer->getId(), 6);
+		} else {
+			$viewed_ids = recently_viewed_get_ids();
+		}
+
+		$data['menu_recent_products'] = array();
+
+		if ($viewed_ids) {
+			$this->load->model('catalog/product');
+
+			foreach ($this->model_account_product_viewed->getProductsByIds($viewed_ids) as $result) {
+				$product = $this->model_catalog_product->handleSingleProduct($result, 120, 120);
+
+				$data['menu_recent_products'][] = array(
+					'name'  => $product['name'],
+					'thumb' => $product['thumb'],
+					'href'  => $product['href']
+				);
+			}
+		}
+
 		// header 菜单按钮下拉内容
 		$data['nav_links'] = $this->config->get('config_nav_links');
 
