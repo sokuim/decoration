@@ -272,7 +272,7 @@ class ControllerProductProduct extends Controller {
 				$meta_title .= '｜' . $site_name;
 			}
 
-			// 描述：后台未填写时，从商品详情自动摘要 + 后台配置的补充文案
+			// 描述：后台未填写时，从商品详情自动摘要；后台配置的补充文案始终追加
 			$meta_description = trim(html_entity_decode($product_info['meta_description'], ENT_QUOTES, 'UTF-8'));
 
 			if ($meta_description === '') {
@@ -283,8 +283,12 @@ class ControllerProductProduct extends Controller {
 				} else {
 					$meta_description = $product_name . 'を' . $site_name . '（くらしマート）公式オンラインショップでご購入いただけます。';
 				}
+			}
 
-				$meta_description .= seo_fill(seo_config('config_seo_product_description'), $seo_replace);
+			$meta_description_suffix = seo_fill(seo_config('config_seo_product_description'), $seo_replace);
+
+			if ($meta_description_suffix !== '' && mb_strpos($meta_description, $meta_description_suffix) === false) {
+				$meta_description .= $meta_description_suffix;
 			}
 
 			// 关键词：后台未填写时，由商品名、分类、品牌、标签与后台配置的关键词组合
@@ -325,6 +329,11 @@ class ControllerProductProduct extends Controller {
 			$this->document->addScript('catalog/view/javascript/jquery/fancybox/jquery.fancybox.pack.js');
 
 			$data['heading_title'] = $product_info['name'];
+
+			// 商品详情页 H1：优先使用后台配置的 H1 标题，未配置时回退到商品名称
+			$product_heading_title = isset($product_info['heading_title']) ? trim(html_entity_decode((string)$product_info['heading_title'], ENT_QUOTES, 'UTF-8')) : '';
+
+			$data['h1_title'] = ($product_heading_title !== '') ? $product_heading_title : $product_info['name'];
 
 			$data['text_minimum'] = sprintf($this->language->get('text_minimum'), $product_info['minimum']);
 			$data['text_login'] = sprintf($this->language->get('text_review_login'), $this->url->link('account/login'), $this->url->link('account/register'));

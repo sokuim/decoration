@@ -8,5 +8,5 @@
  */
 
 // Text
-$_['text_footer']  = '© ' . date('Y') . ' SokuMart';
+$_['text_footer']  = '';
 $_['text_version'] = '版本号 %s';

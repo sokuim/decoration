@@ -28,7 +28,7 @@
           {% endif %}
         </div>
         <div class="pd-info">
-          <h1 class="pd-title">{{ heading_title }}</h1>
+          <h1 class="pd-title">{{ h1_title }}</h1>
           {% if model %}<div class="pd-model">{{ text_model }} {{ model }}</div>{% endif %}
           {% if minimum > 1 %}<div class="pd-minimum">{{ text_minimum }}</div>{% endif %}
           <div class="pd-price"><span class="price-included">{{ text_tax_included }}</span>{% if not special %}<span class="now">{{ include(helper.template('_partial/product/price_value'), {formatted: price}) }}</span>{% else %}<span class="now{% if special %} is-special{% endif %}">{{ include(helper.template('_partial/product/price_value'), {formatted: special}) }}</span><span class="old">{{ include(helper.template('_partial/product/price_value'), {formatted: price}) }}</span>{% endif %}{% if points %}<span class="points">{{ text_points }} {{ points }}</span>{% endif %}</div>

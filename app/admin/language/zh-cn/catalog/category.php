@@ -27,6 +27,8 @@ $_['column_status']          = '状态';
 
 // Entry
 $_['entry_name']             = '分类名称';
+$_['entry_heading_title']    = '分类页 H1 标题';
+$_['help_heading_title']     = '填写后分类页面的 H1 显示该标题；留空则显示分类名称。';
 $_['entry_name_cn']          = '中文名称';
 $_['entry_description']      = '分类描述';
 $_['entry_meta_title']       = 'Meta Tag 标题';

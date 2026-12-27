@@ -39,6 +39,8 @@ $_['column_action']              = '管理';
 
 // Entry
 $_['entry_name']                 = '商品名称';
+$_['entry_heading_title']        = '商品页 H1 标题';
+$_['help_heading_title']         = '填写后商品详情页的 H1 显示该标题；留空则显示商品名称。';
 $_['entry_description']          = '商品描述';
 $_['entry_intro']                = '商品简介';
 $_['entry_meta_title']           = 'Meta Tag 标题';

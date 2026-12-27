@@ -76,6 +76,13 @@
                       {% endif %} </div>
                   </div>
                   <div class="form-group">
+                    <label class="col-md-2 control-label" for="input-heading-title{{ language.language_id }}">{{ entry_heading_title }}</label>
+                    <div class="col-md-10">
+                      <input type="text" name="product_description[{{ language.language_id }}][heading_title]" value="{{ product_description[language.language_id] ? product_description[language.language_id].heading_title }}" placeholder="{{ entry_heading_title }}" id="input-heading-title{{ language.language_id }}" class="form-control" maxlength="255"/>
+                      <div class="help-block">{{ help_heading_title }}</div>
+                    </div>
+                  </div>
+                  <div class="form-group">
                     <label class="col-md-2 control-label" for="input-description{{ language.language_id }}">{{ entry_description }}</label>
                     <div class="col-md-10">
                       <textarea name="product_description[{{ language.language_id }}][description]" placeholder="{{ entry_description }}" id="input-description{{ language.language_id }}" data-toggle="" data-lang="{{ summernote }}" class="form-control tinymce">{{ product_description[language.language_id] ? product_description[language.language_id].description }}</textarea>

@@ -11,6 +11,7 @@ class ModelCatalogProduct extends Model {
 			return array(
 				'product_id'       => $query->row['product_id'],
 				'name'             => $query->row['name'],
+				'heading_title'    => isset($query->row['heading_title']) ? $query->row['heading_title'] : '',
 				'description'      => $query->row['description'],
 				'intro'            => $query->row['intro'],
 				'meta_title'       => $query->row['meta_title'],

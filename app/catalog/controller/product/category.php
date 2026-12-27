@@ -161,7 +161,10 @@ class ControllerProductCategory extends Controller {
 			}
 			$this->document->setImage($share_image);
 
-			$data['heading_title'] = $category_info['name'];
+			// 分类页 H1：优先使用后台配置的 H1 标题，未配置时回退到分类名称
+			$category_heading_title = isset($category_info['heading_title']) ? trim(html_entity_decode((string)$category_info['heading_title'], ENT_QUOTES, 'UTF-8')) : '';
+
+			$data['heading_title'] = ($category_heading_title !== '') ? $category_heading_title : $category_info['name'];
 
 			$data['text_compare'] = sprintf($this->language->get('text_compare'), (isset($this->session->data['compare']) ? count($this->session->data['compare']) : 0));
 
