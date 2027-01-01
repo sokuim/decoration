@@ -39,6 +39,13 @@
                 </div>
               </div>
               <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-heading-title">{{ entry_heading_title }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="heading_title" value="{{ heading_title }}" placeholder="{{ entry_heading_title }}" id="input-heading-title" class="form-control" maxlength="255"/>
+                  <div class="help-block">{{ help_heading_title }}</div>
+                </div>
+              </div>
+              <div class="form-group">
                 <label class="col-sm-2 control-label" for="input-description">{{ entry_description }}</label>
                 <div class="col-sm-10">
                   <textarea name="description" rows="5" placeholder="{{ entry_description }}" id="input-description" class="form-control">{{ description }}</textarea>

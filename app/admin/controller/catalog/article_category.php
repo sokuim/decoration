@@ -86,12 +86,29 @@ class ControllerCatalogArticleCategory extends Controller {
 
 		$data['categories'] = array();
 
+		// 主题名称映射，用于列表显示分类所属主题
+		$this->load->model('catalog/article_topic');
+		$topic_map = array();
+
+		foreach ($this->model_catalog_article_topic->getTopics() as $topic) {
+			$topic_map[$topic['article_topic_id']] = $topic['name'];
+		}
+
 		$results = $this->model_catalog_article_category->getCategories();
 
 		foreach ($results as $result) {
+			$topic_names = array();
+
+			foreach ($this->model_catalog_article_category->getCategoryTopics($result['article_category_id']) as $topic_id) {
+				if (isset($topic_map[$topic_id])) {
+					$topic_names[] = $topic_map[$topic_id];
+				}
+			}
+
 			$data['categories'][] = array(
 				'article_category_id' => $result['article_category_id'],
 				'name'                => $result['name'],
+				'topics'              => implode('、', $topic_names),
 				'sort_order'          => $result['sort_order'],
 				'status'              => $result['status'],
 				'edit'                => $this->url->link('catalog/article_category/edit', 'user_token=' . $this->session->data['user_token'] . '&article_category_id=' . $result['article_category_id'])
@@ -149,7 +166,7 @@ class ControllerCatalogArticleCategory extends Controller {
 			$category_info = $this->model_catalog_article_category->getCategory($this->request->get['article_category_id']);
 		}
 
-		foreach (array('name', 'description', 'meta_title', 'meta_description', 'meta_keyword', 'image', 'list_image') as $field) {
+		foreach (array('name', 'heading_title', 'description', 'meta_title', 'meta_description', 'meta_keyword', 'image', 'list_image') as $field) {
 			if (isset($this->request->post[$field])) {
 				$data[$field] = $this->request->post[$field];
 			} elseif (!empty($category_info)) {

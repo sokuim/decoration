@@ -7,7 +7,7 @@
 /* 全站字体 —— 日文字体栈，覆盖 stylesheet.css 中 body 的字体 */
 body,.tooltip,.popover{font-family:"游ゴシック体",YuGothic,"Yu Gothic M","游ゴシック Medium","Yu Gothic Medium","ヒラギノ角ゴ ProN W3","Hiragino Kaku Gothic ProN W3",HiraKakuProN-W3,"ヒラギノ角ゴ ProN","Hiragino Kaku Gothic ProN","ヒラギノ角ゴ Pro","Hiragino Kaku Gothic Pro",メイリオ,Meiryo,Osaka,"ＭＳ Ｐゴシック","MS PGothic","Helvetica Neue",HelveticaNeue,Helvetica,Arial,"Segoe UI",sans-serif}
 button,input,select,textarea{font-family:inherit}
-.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 24px}
 
 /* 首页容器不固定宽度、无内外边距（便于轮播图全屏） */
 #common-home.container{width:100%!important;max-width:none;padding:0!important;margin:0!important}
@@ -1448,13 +1448,13 @@ ul.product-grid:after{clear:both}
 #article-list .article-cat-media{position:relative;overflow:hidden}
 #article-list .article-cat-media img{display:block;width:100%;height:auto}
 #article-list .article-cat-overlay{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--ink)}
-#article-list .article-cat-caption{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;width:45%;height:60%;padding:20px 30px;background:rgba(255,255,255,.6)}
+#article-list .article-cat-caption{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;width:45%;height:auto;padding:36px 40px;background:rgba(255,255,255,.6);box-sizing:border-box}
 #article-list .article-cat-overlay .article-cat-title{margin:0;font-size:32px;font-weight:600;line-height:1.3;color:inherit}
 #article-list .article-cat-overlay .article-cat-desc{max-width:720px;font-size:18px;line-height:1.9;color:inherit}
 #article-list .article-cat-overlay .article-cat-desc p{margin:0 0 6px}
 #article-list .article-cat-overlay .article-cat-desc p:last-child{margin:0}
 #article-list .article-cat-hero.no-image .article-cat-overlay{position:static;padding:40px 24px}
-@media (max-width:767px){#article-list .article-cat-caption{width:80%;height:auto;padding:16px 20px}#article-list .article-cat-overlay .article-cat-title{font-size:24px}}
+@media (max-width:767px){#article-list .article-cat-caption{width:80%;height:auto;padding:24px 20px}#article-list .article-cat-overlay .article-cat-title{font-size:24px}}
 #article-list .article-cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px}
 #article-list .article-cat-card{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;box-shadow:0 1px 3px rgba(33,29,24,.06);transition:box-shadow .2s ease}
 #article-list .article-cat-card:hover{box-shadow:0 8px 24px rgba(33,29,24,.10)}
@@ -1513,6 +1513,8 @@ ul.product-grid:after{clear:both}
 #article-detail .article-related .product-thumb .image .button-group .wishlist-toggle:focus,
 #article-detail .article-related .product-thumb .image .button-group .wishlist-toggle:active{background:transparent!important;border:0!important;box-shadow:none!important;outline:none!important}
 /* 专题页：按主题分组展示分类 */
+/* 文章分类列表与 Footer 之间留出足够间距 */
+#article-list{padding-bottom:64px}
 #article-list .article-topic{margin:0 0 56px}
 #article-list .article-topic:last-child{margin-bottom:0}
 #article-list .article-topic-name{display:flex;align-items:center;justify-content:center;gap:24px;margin:0 0 26px;font-size:18px;font-weight:600;line-height:1.4;color:var(--ink);text-align:center}

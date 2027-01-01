@@ -76,10 +76,8 @@ class ControllerInformationArticle extends Controller {
 				'site_name' => $site_name
 			);
 
-			$heading = seo_fill($this->config->get('config_seo_article_category_heading'), $category_replace);
-			if ($heading === '') {
-				$heading = $category_name;
-			}
+			$category_heading_title = isset($category_info['heading_title']) ? trim(html_entity_decode((string)$category_info['heading_title'], ENT_QUOTES, 'UTF-8')) : '';
+			$heading = ($category_heading_title !== '') ? $category_heading_title : $category_name;
 
 			$meta_title = trim(html_entity_decode($category_info['meta_title'], ENT_QUOTES, 'UTF-8'));
 			if ($meta_title === '' || $meta_title === $category_name) {

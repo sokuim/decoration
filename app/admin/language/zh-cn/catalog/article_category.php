@@ -11,12 +11,14 @@ $_['text_keyword']      = '不要输入空格，可用 -（中横线）代替空
 
 // Column
 $_['column_name']       = '分类名称';
+$_['column_topic']      = '所属主题';
 $_['column_sort_order'] = '排序';
 $_['column_status']     = '状态';
 $_['column_action']     = '管理';
 
 // Entry
 $_['entry_name']        = '分类名称';
+$_['entry_heading_title'] = '分类页 H1 标题';
 $_['entry_description'] = '分类描述';
 $_['entry_list_image']  = '列表图片';
 $_['entry_image']       = '详情图片';
@@ -30,6 +32,7 @@ $_['entry_keyword']     = 'SEO URL';
 $_['entry_sort_order']  = '排序';
 
 // Help
+$_['help_heading_title'] = '填写后分类页面的 H1 显示该标题；留空则显示分类名称。';
 $_['help_list_image']   = '显示在主题下的分类列表中';
 $_['help_image']        = '显示在分类详情页中';
 $_['text_no_topics']    = '暂无主题，请先在“文章主题”中添加。';
